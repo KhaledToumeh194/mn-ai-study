@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="ro" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metode Numerice — مراجعة الامتحان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e2d42;
+  --accent: #3b82f6;
+  --accent2: #f59e0b;
+  --accent3: #10b981;
+  --red: #ef4444;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --ro-color: #60a5fa;
+  --ar-color: #34d399;
+  --code-bg: #0d1117;
+  --code-border: #21262d;
+  --tag-freq5: #ef4444;
+  --tag-freq4: #f97316;
+  --tag-freq3: #f59e0b;
+  --tag-freq2: #3b82f6;
+  --tag-freq1: #6b7280;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── HEADER ── */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,14,26,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.logo-badge {
+  background: var(--accent);
+  color: #fff;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+.logo-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.logo-ar {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 13px;
+  color: var(--ar-color);
+  font-weight: 500;
+}
+
+.header-search {
+  flex: 1;
+  max-width: 360px;
+  position: relative;
+}
+.header-search input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px 8px 36px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.header-search input:focus { border-color: var(--accent); }
+.header-search input::placeholder { color: var(--text3); }
+.search-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20px;
+  flex-shrink: 0;
+}
+.stat-item {
+  text-align: center;
+}
+.stat-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent2);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 9px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* ── PROGRESS BAR ── */
+.progress-bar-outer {
+  height: 3px;
+  background: var(--border);
+  width: 100%;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent3));
+  width: 0%;
+  transition: width 0.3s;
+}
+
+/* ── LAYOUT ── */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: calc(100vh - 63px);
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  position: sticky;
+  top: 63px;
+  height: calc(100vh - 63px);
+  overflow-y: auto;
+  padding: 16px 0;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.sidebar-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 8px 16px 4px;
+}
+
+.cat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 9px 16px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 13px;
+  font-family: 'Inter', sans-serif;
+  text-align: left;
+  transition: all 0.15s;
+  border-left: 3px solid transparent;
+}
+.cat-btn:hover { background: var(--surface2); color: var(--text); }
+.cat-btn.active { background: rgba(59,130,246,0.1); color: var(--accent); border-left-color: var(--accent); }
+.cat-count {
+  background: var(--surface2);
+  color: var(--text3);
+  font-size: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  padding: 1px 6px;
+  border-radius: 10px;
+  min-width: 24px;
+  text-align: center;
+}
+.cat-btn.active .cat-count { background: rgba(59,130,246,0.2); color: var(--accent); }
+
+.sidebar-tools {
+  margin-top: 16px;
+  padding: 0 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 6px;
+  transition: all 0.15s;
+}
+.tool-btn:hover { border-color: var(--accent); color: var(--text); }
+.tool-btn.active { background: rgba(59,130,246,0.1); border-color: var(--accent); color: var(--accent); }
+
+/* ── MAIN ── */
+.main {
+  padding: 0;
+  overflow-y: auto;
+}
+
+/* ── HERO ── */
+.hero {
+  background: linear-gradient(135deg, #0a0e1a 0%, #0f172a 50%, #0a1628 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 48px 40px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.hero-title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 6px;
+}
+.hero-title span { color: var(--accent); }
+.hero-ar {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ar-color);
+  direction: rtl;
+  margin-bottom: 20px;
+}
+.hero-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--text2);
+}
+.chip strong { color: var(--accent2); }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+  position: sticky;
+  top: 63px;
+  z-index: 50;
+}
+.filter-label {
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-right: 4px;
+}
+.freq-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--text2);
+  transition: all 0.15s;
+}
+.freq-btn:hover { border-color: var(--accent); color: var(--text); }
+.freq-btn.active { border-color: currentColor; }
+.freq-btn[data-f="5"] { color: #ef4444; }
+.freq-btn[data-f="5"].active { background: rgba(239,68,68,0.1); }
+.freq-btn[data-f="4"] { color: #f97316; }
+.freq-btn[data-f="4"].active { background: rgba(249,115,22,0.1); }
+.freq-btn[data-f="3"] { color: #f59e0b; }
+.freq-btn[data-f="3"].active { background: rgba(245,158,11,0.1); }
+.freq-btn[data-f="2"] { color: #3b82f6; }
+.freq-btn[data-f="2"].active { background: rgba(59,130,246,0.1); }
+.freq-btn[data-f="1"] { color: #6b7280; }
+.freq-btn[data-f="1"].active { background: rgba(107,114,128,0.1); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.sort-select {
+  margin-left: auto;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: var(--text2);
+  font-size: 12px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  outline: none;
+}
+
+/* ── QUESTIONS LIST ── */
+.questions-wrap {
+  padding: 20px 24px;
+}
+
+.q-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.q-card:hover { border-color: #2a3a52; }
+.q-card.done { border-color: rgba(16,185,129,0.3); }
+.q-card.done .q-header { background: rgba(16,185,129,0.03); }
+
+.q-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.q-num-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 6px;
+  padding: 3px 8px;
+  flex-shrink: 0;
+  min-width: 36px;
+  text-align: center;
+  margin-top: 2px;
+}
+.q-header-content { flex: 1; min-width: 0; }
+.q-question-ro {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.q-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.freq-tag {
+  font-size: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+}
+.freq-5 { color: #ef4444; background: rgba(239,68,68,0.08); }
+.freq-4 { color: #f97316; background: rgba(249,115,22,0.08); }
+.freq-3 { color: #f59e0b; background: rgba(245,158,11,0.08); }
+.freq-2 { color: #3b82f6; background: rgba(59,130,246,0.08); }
+.freq-1 { color: #6b7280; background: rgba(107,114,128,0.08); }
+
+.stars-display {
+  font-size: 10px;
+  color: var(--accent2);
+  letter-spacing: -1px;
+}
+.cat-tag {
+  font-size: 10px;
+  color: var(--text3);
+  background: var(--surface2);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.q-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.done-btn {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.done-btn:hover { border-color: var(--accent3); }
+.done-btn.checked { border-color: var(--accent3); background: var(--accent3); }
+.done-btn.checked::after { content: '✓'; color: #000; font-size: 12px; font-weight: 700; }
+.expand-icon {
+  color: var(--text3);
+  font-size: 16px;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.q-card.open .expand-icon { transform: rotate(180deg); }
+
+/* ── ANSWER PANEL ── */
+.q-body {
+  display: none;
+  border-top: 1px solid var(--border);
+}
+.q-card.open .q-body { display: block; }
+
+.answer-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.ans-tab {
+  padding: 10px 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text3);
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.ans-tab:hover { color: var(--text2); }
+.ans-tab.active { color: var(--ro-color); border-bottom-color: var(--ro-color); }
+.ans-tab.ar-tab.active { color: var(--ar-color); border-bottom-color: var(--ar-color); }
+
+.answer-pane { display: none; padding: 20px 22px; }
+.answer-pane.active { display: block; }
+
+/* Romanian answer */
+.ro-answer {
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--text);
+}
+.ro-answer p { margin-bottom: 10px; }
+.ro-answer strong { color: var(--accent); }
+.formula-line {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin: 10px 0;
+  line-height: 1.7;
+  color: #a5d6ff;
+  overflow-x: auto;
+  white-space: pre;
+}
+.code-block {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 14px 16px;
+  margin: 12px 0;
+  line-height: 1.7;
+  color: #c9d1d9;
+  overflow-x: auto;
+  white-space: pre;
+  position: relative;
+}
+.code-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.copy-btn {
+  position: absolute;
+  top: 8px; right: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 10px;
+  color: var(--text3);
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.15s;
+}
+.copy-btn:hover { color: var(--text); border-color: var(--accent); }
+.copy-btn.copied { color: var(--accent3); border-color: var(--accent3); }
+
+/* Arabic answer */
+.ar-answer {
+  direction: rtl;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 16px;
+  line-height: 2;
+  color: var(--text);
+}
+.ar-answer p { margin-bottom: 12px; }
+.ar-section-title {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ar-color);
+  margin: 14px 0 6px;
+  direction: rtl;
+}
+.ar-highlight {
+  background: rgba(52,211,153,0.08);
+  border-right: 3px solid var(--ar-color);
+  padding: 10px 14px;
+  border-radius: 0 6px 6px 0;
+  margin: 10px 0;
+  font-size: 15px;
+  line-height: 1.9;
+  direction: rtl;
+}
+.ar-formula {
+  font-family: 'IBM Plex Mono', monospace;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-right: 3px solid var(--ar-color);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  margin: 8px 0;
+  font-size: 12px;
+  color: #a5d6ff;
+  direction: ltr;
+  text-align: left;
+}
+.ar-note {
+  background: rgba(245,158,11,0.06);
+  border: 1px solid rgba(245,158,11,0.2);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #fbbf24;
+  direction: rtl;
+  margin: 8px 0;
+}
+.ar-steps {
+  counter-reset: step;
+  direction: rtl;
+  margin: 10px 0;
+}
+.ar-steps .step {
+  counter-increment: step;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.ar-steps .step::before {
+  content: counter(step);
+  background: var(--accent);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: 'IBM Plex Mono', monospace;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Quick ref tab */
+.quick-pane { padding: 20px 22px; display: none; }
+.quick-pane.active { display: block; }
+.quick-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.key-formula {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.kf-label { font-size: 10px; color: var(--accent2); font-family: 'IBM Plex Mono', monospace; font-weight: 600; margin-bottom: 6px; }
+.kf-content { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #c9d1d9; line-height: 1.7; white-space: pre-wrap; }
+
+/* ── NO RESULTS ── */
+.no-results {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text3);
+  display: none;
+}
+.no-results-icon { font-size: 40px; margin-bottom: 12px; }
+.no-results h3 { font-size: 16px; color: var(--text2); margin-bottom: 6px; }
+
+/* ── FLOATING TOOLS ── */
+.float-tools {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+}
+.float-btn {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--text2);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  transition: all 0.2s;
+  position: relative;
+}
+.float-btn:hover { background: var(--surface2); border-color: var(--accent); color: var(--text); }
+.float-tooltip {
+  position: absolute;
+  right: 52px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text2);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.float-btn:hover .float-tooltip { opacity: 1; }
+
+/* ── STUDY TIMER ── */
+.timer-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 8px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+}
+.timer-display {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent2);
+  min-width: 70px;
+}
+.timer-btn {
+  padding: 5px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 11px;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.timer-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.timer-label { font-size: 11px; color: var(--text3); }
+.done-count {
+  margin-left: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--accent3);
+}
+
+/* ── DARK MODE TOGGLE ── */
+.mode-light {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --text2: #475569;
+  --text3: #94a3b8;
+  --code-bg: #f8fafc;
+  --code-border: #e2e8f0;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .hero { padding: 28px 16px 24px; }
+  .hero-title { font-size: 22px; }
+  .questions-wrap { padding: 12px; }
+  .header-stats { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">
+    <span class="logo-badge">MN</span>
+    <span class="logo-text">Metode Numerice</span>
+    <span class="logo-ar">مراجعة</span>
+  </div>
+  <div class="header-search">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Cauta intrebare... / ابحث عن سؤال">
+  </div>
+  <div class="header-stats">
+    <div class="stat-item">
+      <div class="stat-num" id="totalCount">64</div>
+      <div class="stat-label">Intrebari</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="doneCount">0</div>
+      <div class="stat-label">Invatate</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" id="visibleCount">64</div>
+      <div class="stat-label">Vizibile</div>
+    </div>
+  </div>
+</header>
+<div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar"></div></div>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-section-label">Categorii</div>
+  <button class="cat-btn active" data-cat="all" onclick="filterCat(this)">
+    <span>🔢 Toate</span>
+    <span class="cat-count">64</span>
+  </button>
+  <button class="cat-btn" data-cat="matlab" onclick="filterCat(this)">
+    <span>💻 MATLAB / Cod</span>
+    <span class="cat-count">11</span>
+  </button>
+  <button class="cat-btn" data-cat="qr" onclick="filterCat(this)">
+    <span>🔄 QR / Val. Proprii</span>
+    <span class="cat-count">6</span>
+  </button>
+  <button class="cat-btn" data-cat="dvs" onclick="filterCat(this)">
+    <span>🔲 DVS</span>
+    <span class="cat-count">2</span>
+  </button>
+  <button class="cat-btn" data-cat="spline" onclick="filterCat(this)">
+    <span>〰️ Interpolare/Spline</span>
+    <span class="cat-count">9</span>
+  </button>
+  <button class="cat-btn" data-cat="bezier" onclick="filterCat(this)">
+    <span>✏️ Curbe Bezier</span>
+    <span class="cat-count">3</span>
+  </button>
+  <button class="cat-btn" data-cat="fft" onclick="filterCat(this)">
+    <span>📡 FFT / Fourier</span>
+    <span class="cat-count">4</span>
+  </button>
+  <button class="cat-btn" data-cat="cmmp" onclick="filterCat(this)">
+    <span>📐 CMMP / Aproximare</span>
+    <span class="cat-count">7</span>
+  </button>
+  <button class="cat-btn" data-cat="integrare" onclick="filterCat(this)">
+    <span>∫ Integrare Numerica</span>
+    <span class="cat-count">9</span>
+  </button>
+  <button class="cat-btn" data-cat="derivare" onclick="filterCat(this)">
+    <span>∂ Derivare/Richardson</span>
+    <span class="cat-count">5</span>
+  </button>
+  <button class="cat-btn" data-cat="pade" onclick="filterCat(this)">
+    <span>🔀 Aproximari Pade</span>
+    <span class="cat-count">2</span>
+  </button>
+  <button class="cat-btn" data-cat="ode" onclick="filterCat(this)">
+    <span>📈 ODE</span>
+    <span class="cat-count">4</span>
+  </button>
+  <button class="cat-btn" data-cat="diverse" onclick="filterCat(this)">
+    <span>🔮 Diverse</span>
+    <span class="cat-count">2</span>
+  </button>
+
+  <div class="sidebar-tools">
+    <div class="sidebar-section-label" style="padding:0 4px 8px">Instrumente</div>
+    <button class="tool-btn" id="hideKnown" onclick="toggleHideKnown(this)">
+      <span>👁️</span> Ascunde invatate
+    </button>
+    <button class="tool-btn" id="shuffleBtn" onclick="shuffleQuestions()">
+      <span>🔀</span> Shuffle
+    </button>
+    <button class="tool-btn" id="expandAll" onclick="toggleExpandAll()">
+      <span>📖</span> Expand toate
+    </button>
+    <button class="tool-btn" onclick="resetProgress()">
+      <span>↺</span> Reset progres
+    </button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="hero">
+    <div class="hero-eyebrow">UPB · Automatica si Calculatoare · 2012–2025</div>
+    <h1 class="hero-title"><span>64</span> intrebari unice de examen</h1>
+    <div class="hero-ar">٦٤ سؤالاً فريداً — إجابات بالرومانية وشرح مفصّل بالعربية</div>
+    <div class="hero-chips">
+      <span class="chip">🔴 <strong>5★</strong> Apar in fiecare examen</span>
+      <span class="chip">🟠 <strong>4★</strong> Foarte frecvente</span>
+      <span class="chip">🟡 <strong>3★</strong> Frecvente</span>
+      <span class="chip">🔵 <strong>2★</strong> Ocazionale</span>
+      <span class="chip">⚪ <strong>1★</strong> Rare</span>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">Freq:</span>
+    <button class="freq-btn active" data-f="all" onclick="filterFreq(this)"><span class="dot"></span>Toate</button>
+    <button class="freq-btn" data-f="5" onclick="filterFreq(this)"><span class="dot"></span>5★</button>
+    <button class="freq-btn" data-f="4" onclick="filterFreq(this)"><span class="dot"></span>4★</button>
+    <button class="freq-btn" data-f="3" onclick="filterFreq(this)"><span class="dot"></span>3★</button>
+    <button class="freq-btn" data-f="2" onclick="filterFreq(this)"><span class="dot"></span>2★</button>
+    <button class="freq-btn" data-f="1" onclick="filterFreq(this)"><span class="dot"></span>1★</button>
+    <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+      <option value="num">Nr. ordine</option>
+      <option value="freq-desc">Frecventa ↓</option>
+      <option value="freq-asc">Frecventa ↑</option>
+    </select>
+  </div>
+
+  <div class="questions-wrap" id="questionsWrap">
+    <!-- Generated by JS -->
+  </div>
+  <div class="no-results" id="noResults">
+    <div class="no-results-icon">🔍</div>
+    <h3>Nicio intrebare gasita</h3>
+    <p>Incearca alt termen de cautare</p>
+  </div>
+
+  <div class="timer-bar">
+    <span class="timer-label">⏱ Timp studiu:</span>
+    <span class="timer-display" id="timerDisplay">00:00</span>
+    <button class="timer-btn" id="timerBtn" onclick="toggleTimer()">▶ Start</button>
+    <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+    <span class="done-count" id="doneDisplay">✓ 0 / 64 invatate</span>
+  </div>
+</main>
+</div>
+
+<!-- AI TUTOR PANEL -->
+<div id="aiPanel" style="
+  position: fixed;
+  right: 24px;
+  bottom: 90px;
+  width: 380px;
+  max-width: calc(100vw - 32px);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  z-index: 999;
+  display: none;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+    <strong>🤖 AI Tutor</strong>
+    <button onclick="closeAI()" style="
+      background:none;
+      border:none;
+      color:var(--text2);
+      font-size:20px;
+      cursor:pointer;
+    ">×</button>
+  </div>
+
+  <div id="aiQuestionTitle" style="
+    font-size:12px;
+    color:var(--text2);
+    margin-bottom:8px;
+    line-height:1.5;
+  "></div>
+
+  <textarea id="aiInput" placeholder="Ask: explain simpler, quiz me, summarize, explain code..."
+    style="
+      width:100%;
+      min-height:90px;
+      background:var(--surface2);
+      color:var(--text);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:10px;
+      resize:vertical;
+      font-family: Inter, sans-serif;
+    "></textarea>
+
+  <button onclick="sendAIMessage()" style="
+    margin-top:8px;
+    width:100%;
+    padding:9px;
+    border-radius:8px;
+    border:1px solid var(--accent);
+    background:rgba(59,130,246,0.15);
+    color:var(--accent);
+    cursor:pointer;
+    font-weight:600;
+  ">
+    Ask AI
+  </button>
+
+  <div id="aiOutput" style="
+    margin-top:12px;
+    font-size:13px;
+    line-height:1.6;
+    color:var(--text);
+    white-space:pre-wrap;
+    max-height:300px;
+    overflow-y:auto;
+  "></div>
+</div>
+
+<!-- FLOAT BUTTONS -->
+<div class="float-tools">
+  <button class="float-btn" onclick="scrollToTop()">
+    ↑
+    <span class="float-tooltip">Sus</span>
+  </button>
+  <button class="float-btn" onclick="toggleDarkMode()" id="modeBtn">
+    🌙
+    <span class="float-tooltip">Tema deschisa</span>
+  </button>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────
+const QUESTIONS = [
+  {id:1, cat:"matlab", freq:5, ro_q:"Scrieti o functie MATLAB care implementeaza metoda Euler ODE (considerati toti parametrii).",
+   ro_a:`<p>Functia primeste: <strong>a, b</strong> (capetele intervalului), <strong>n</strong> (numarul de pasi), <strong>alpha</strong> (conditia initiala y(a)), <strong>f</strong> (functia pentru care y'=f(t,y)).</p><p>La fiecare pas: <strong>w(i+1) = w(i) + h * f(w(i), t)</strong></p>`,
+   ro_code:`function w = Euler(a, b, n, alpha, f)
+  h = (b - a) / n;
+  t = a;
+  w = zeros(n + 1, 1);
+  w(1) = alpha;
+  for i = 1 : n
+    w(i+1) = w(i) + h * f(w(i), t);
+    t = a + i*h;
+  endfor
+endfunction`,
+   ar_a:`<div class="ar-section-title">الفكرة الأساسية</div>
+<div class="ar-highlight">طريقة أويلر تحل المعادلات التفاضلية العادية بالتكرار. نبدأ من نقطة معروفة y(a)=alpha ونتقدم بخطوات صغيرة h حتى نصل للنهاية b.</div>
+<div class="ar-section-title">كيف تعمل كل خطوة؟</div>
+<div class="ar-steps">
+  <div class="step">نحسب الميل عند النقطة الحالية: <strong>ميل = f(t, w)</strong></div>
+  <div class="step">نتحرك خطوة إلى الأمام: <strong>w_جديد = w + h × ميل</strong></div>
+  <div class="step">نكرر حتى نصل لـ b</div>
+</div>
+<div class="ar-section-title">ما هو التكرار (iteration)؟</div>
+<p>كل تكرار يحسب نقطة <strong>جديدة</strong> w(i+1) في زمن جديد t(i+1). هذا يختلف عن طرق الجذور (نيوتن مثلاً) التي تحسن نفس النقطة. هنا نبني المنحنى نقطة نقطة.</p>
+<div class="ar-note">💡 تخيّل أنك تسير في ضباب: تنظر فقط للاتجاه الحالي (الميل) وتمشي خطوة صغيرة. هذا بالضبط ما تفعله طريقة أويلر.</div>`,
+   key_formula:"w(i+1) = w(i) + h*f(w(i),t)\nh = (b-a)/n"},
+
+  {id:2, cat:"matlab", freq:5, ro_q:"Scrieti o functie MATLAB care implementeaza polinomul Lagrange eficient (cu matrici).",
+   ro_a:`<p>Versiunea eficienta foloseste operatii pe matrici (vectorizata), evitand buclele explicite:</p><p><strong>U</strong> = matricea diferentelor dintre abscise (numitor Lagrange)</p><p><strong>V</strong> = matricea (a-xi) pentru numarator</p>`,
+   ro_code:`function rez = LagrangeEficient(x, y, a)
+  n = length(x);
+  U = ones(n)*diag(x) - diag(x)*ones(n) + eye(n);
+  V = (a - diag(x)) * ~eye(n) + eye(n);
+  rez = prod(V) ./ prod(U) * y;
+endfunction
+
+% Varianta clara cu bucle:
+function rez = Lagrange(x, y, a)
+  n = length(x);  prod_v = ones(n,1);  y = y(:)';
+  for i = 1:n
+    for j = 1:n
+      if j ~= i
+        prod_v(i) = prod_v(i) .* (a-x(j)) ./ (x(i)-x(j));
+      endif
+    endfor
+  endfor
+  rez = y * prod_v;
+endfunction`,
+   ar_a:`<div class="ar-section-title">الفكرة</div>
+<div class="ar-highlight">إسقاط لاغرانج يجد قيمة دالة مجهولة في نقطة a جديدة، بمعرفة قيمها في نقاط أخرى x₀,x₁,...xₙ.</div>
+<div class="ar-section-title">الصيغة الرياضية</div>
+<div class="ar-formula">P(a) = Σ f(xᵢ) × Lᵢ(a)
+حيث Lᵢ(a) = Π (a-xⱼ)/(xᵢ-xⱼ)  لكل j≠i</div>
+<div class="ar-section-title">التفسير البسيط</div>
+<p>لكل نقطة xᵢ نحسب "مضاعف" Lᵢ يساوي 1 عند xᵢ و 0 عند كل النقاط الأخرى. ثم نجمع f(xᵢ)×Lᵢ لجميع النقاط.</p>
+<div class="ar-section-title">لماذا الإصدار المتجهي أسرع؟</div>
+<p>بدل حلقتَي for متداخلتين (O(n²) عملية) نستخدم عمليات المصفوفات التي MATLAB تنفذها بكفاءة C داخلياً. النتيجة نفسها لكن أسرع بكثير للمصفوفات الكبيرة.</p>`,
+   key_formula:"Lᵢ(x) = Π_{j≠i} (x-xⱼ)/(xᵢ-xⱼ)\nP(x) = Σ f(xᵢ)·Lᵢ(x)"},
+
+  {id:3, cat:"matlab", freq:5, ro_q:"Scrieti o functie MATLAB pentru trapeze compuse. Uneori se cere eroarea O(h^10) prin Richardson.",
+   ro_a:`<p>Formula compusa trapeze: <strong>I = h/2 * (f(a) + f(b) + 2*suma_interior)</strong> cu h=(b-a)/n.</p><p>Pentru O(h^10): apelam trapeze de 5 ori (n=1,2,4,8,16) si aplicam 4 runde de extrapolare Richardson.</p>`,
+   ro_code:`function I = trapezoidal(a, b, n, f)
+  h = (b-a)/n;  s = 0;
+  for i = 1:n-1
+    s = s + f(a + i*h);
+  endfor
+  I = h * (f(a) + f(b) + 2*s) / 2;
+endfunction
+
+function S = richardson_ten(f, a, b)
+  S = zeros(5,1);
+  for i = 1:5
+    S(i) = trapezoidal(f, a, b, 2^(i-1));
+  endfor
+  for j = 2:5
+    len = length(S); prev = S;
+    S = (4^(j-1)*prev(2:len) - prev(1:len-1)) / (4^(j-1)-1);
+  endfor
+endfunction`,
+   ar_a:`<div class="ar-section-title">شبه المنحرف المركب</div>
+<div class="ar-highlight">نقسم [a,b] إلى n قطع متساوية ونقرب المساحة تحت كل قطعة بشبه منحرف (خط مستقيم). الصيغة: I ≈ (h/2)(f(a) + f(b) + 2×مجموع النقاط الداخلية). الخطأ من رتبة h².</div>
+<div class="ar-section-title">ريتشاردسون لخطأ O(h¹⁰)</div>
+<div class="ar-steps">
+  <div class="step">نحسب التكامل بـ 5 خطوات مختلفة: n = 1, 2, 4, 8, 16</div>
+  <div class="step">في كل جولة ندمج تقديرين لإلغاء حد الخطأ الأكبر: <br>S_جديد = (4ʲ × S(2:) - S(1:end-1)) / (4ʲ - 1)</div>
+  <div class="step">بعد 4 جولات يختفي الخطأ حتى رتبة h¹⁰</div>
+</div>
+<div class="ar-note">💡 الفكرة الذكية: بدل تصغير h (وهو مكلف)، ندمج نتائج بخطوات مختلفة لإلغاء الأخطاء رياضياً. هذا هو جوهر طريقة رومبرج.</div>`,
+   key_formula:"I = h/2·(f(a)+f(b)+2·Σf(xᵢ))\nN₂(h) = (4·N₁(h/2) - N₁(h))/3"},
+
+  {id:4, cat:"matlab", freq:2, ro_q:"Scrieti o functie MATLAB pentru metoda Simpson simpla (nu compusa).",
+   ro_a:`<p>Simpson simpla foloseste 3 puncte: capetele a, b si mijlocul (a+b)/2.</p><p><strong>I = (b-a)/6 * (f(a) + 4*f((a+b)/2) + f(b))</strong></p><p>Eroare: O(h^4) — mult mai buna decat trapeze O(h^2).</p>`,
+   ro_code:`function I = SimpsonSimpla(a, b, f)
+  I = (b-a) * (f(a) + 4*f((a+b)/2) + f(b)) / 6;
+endfunction`,
+   ar_a:`<div class="ar-section-title">الفكرة</div>
+<div class="ar-highlight">سيمبسون تقرب المساحة تحت المنحنى بقطعة مكافئة (بولينوم درجة 2) تمر بثلاث نقاط: a، المنتصف، b. المعامل 4 للنقطة الوسطى لأنها أهم.</div>
+<div class="ar-formula">I = (b-a)/6 × (f(a) + 4·f((a+b)/2) + f(b))</div>
+<div class="ar-section-title">لماذا المنتصف بوزن 4؟</div>
+<p>عند تكامل القطعة المكافئة y=Ax²+Bx+C على [a,b]، يظهر المنتصف بمعامل أكبر بسبب طريقة حساب التكامل. هذا نتيجة طبيعية وليس اختياراً عشوائياً.</p>
+<div class="ar-note">📌 تذكّر: سيمبسون أدق بكثير من شبه المنحرف (خطأ h⁴ مقابل h²) مع نفس عدد النقاط!</div>`,
+   key_formula:"I = (b-a)/6·(f(a) + 4·f((a+b)/2) + f(b))"},
+
+  {id:5, cat:"matlab", freq:1, ro_q:"Aproximare quadratica CMMP in 4 puncte (polinom grad 2).",
+   ro_a:`<p>Se construieste sistem 3×3 cu matricea Gram si vectorul termenilor liberi.</p><p>Sumele S_k = Σx_i^k si T_k = Σy_i·x_i^k determina sistemul A·a = b.</p>`,
+   ro_code:`function [a] = quadratic_approx(x, y)
+  S = zeros(1,5);
+  for i = 1:5, S(i) = sum(x.^(i-1)); endfor
+  b = zeros(3,1);
+  for i = 1:3, b(i) = sum(y.*(x.^(i-1))); endfor
+  A = zeros(3);
+  for i=1:3, for j=1:3, A(i,j)=S(i+j-1); endfor; endfor
+  a = A \\ b;
+endfunction`,
+   ar_a:`<div class="ar-section-title">المشكلة</div>
+<p>لدينا 4 نقاط وريد إيجاد أفضل بولينوم <strong>p(x) = a₀ + a₁x + a₂x²</strong> يمر "بالقرب" منها (ليس بالضرورة عبرها).</p>
+<div class="ar-section-title">الحل: تصغير مجموع مربعات الأخطاء</div>
+<div class="ar-formula">E = Σ(yᵢ - p(xᵢ))² → أصغر ما يمكن</div>
+<div class="ar-steps">
+  <div class="step">نشتق بالنسبة لكل معامل ونساوي بالصفر</div>
+  <div class="step">ننشئ مصفوفة غرام S والمتجه T</div>
+  <div class="step">نحل النظام: A·a = b</div>
+</div>
+<div class="ar-note">📌 هذه الطريقة مفيدة عند وجود ضوضاء في البيانات. الإسقاط الدقيق يضخّم الأخطاء!</div>`,
+   key_formula:"Aᵢⱼ = Σxₖ^(i+j-2)\nbᵢ = Σyₖ·xₖ^(i-1)"},
+
+  {id:6, cat:"matlab", freq:1, ro_q:"Aproximare cubica CMMP in 3 puncte (polinom grad 3).",
+   ro_a:`<p>Identic cu aproximarea quadratica dar pentru grad 3: sistem 4×4 cu S_0,...,S_6.</p>`,
+   ro_code:`function [a] = cubic_approx(x, y)
+  S = zeros(1,9);
+  for i = 1:9, S(i) = sum(x.^(i-1)); endfor
+  b = zeros(4,1);
+  for i = 1:4, b(i) = sum(y.*(x.^(i-1))); endfor
+  A = zeros(4);
+  for i=1:4, for j=1:4, A(i,j)=S(i+j-1); endfor; endfor
+  a = A \\ b;
+endfunction`,
+   ar_a:`<div class="ar-highlight">نفس فكرة التقريب التربيعي لكن بدرجة 3: p(x) = a₀+a₁x+a₂x²+a₃x³. المصفوفة تصبح 4×4. نستخدم 3 نقاط فقط لكننا نطلب أفضل تقريب وليس مرور دقيق. لاحظ: 3 نقاط مع بولينوم درجة 3 = CMMP وليس إسقاطاً (الإسقاط يحتاج 4 نقاط لدرجة 3).</div>`,
+   key_formula:"نظام 4×4 مع Sᵢ = Σxₖ^(i-1)"},
+
+  {id:7, cat:"matlab", freq:1, ro_q:"Scrieti codul MATLAB pentru Runge-Kutta de ordin 4.",
+   ro_a:`<p>RK4 calculeaza 4 pante (K1,K2,K3,K4) si le combina ponderat. Eroare O(h^4) vs Euler O(h).</p>`,
+   ro_code:`function w = RK4(a, b, n, alpha, f)
+  h=(b-a)/n; t=a; w=zeros(n+1,1); w(1)=alpha;
+  for i = 1:n
+    K1 = h*f(t,      w(i));
+    K2 = h*f(t+h/2,  w(i)+K1/2);
+    K3 = h*f(t+h/2,  w(i)+K2/2);
+    K4 = h*f(t+h,    w(i)+K3);
+    w(i+1) = w(i) + (K1+2*K2+2*K3+K4)/6;
+    t = a + i*h;
+  endfor
+endfunction`,
+   ar_a:`<div class="ar-section-title">لماذا 4 ميول؟</div>
+<div class="ar-steps">
+  <div class="step"><strong>K1</strong>: الميل عند بداية الخطوة (نقطة t)</div>
+  <div class="step"><strong>K2</strong>: ميل تقديري عند المنتصف باستخدام K1</div>
+  <div class="step"><strong>K3</strong>: ميل أدق عند المنتصف باستخدام K2</div>
+  <div class="step"><strong>K4</strong>: الميل عند نهاية الخطوة</div>
+</div>
+<div class="ar-highlight">الوزن (K1+2K2+2K3+K4)/6: المنتصف يُحسب مرتين لأهميته أكبر. هذا يعطي دقة من رتبة h⁴ مقابل h لأويلر!</div>
+<div class="ar-note">💡 تخيّل أنك تحسن تخمين الاتجاه بالنظر مبكراً للمنتصف والنهاية قبل الخطوة.</div>`,
+   key_formula:"w(i+1) = w(i) + (K1+2K2+2K3+K4)/6"},
+
+  {id:8, cat:"matlab", freq:1, ro_q:"Implementati metoda Romberg (integrare cu eroarea O(h^10)).",
+   ro_a:`<p>Romberg = trapeze compuse + extrapolarea Richardson de 4 ori. Acelasi cod cu richardson_ten de la Q3.</p>`,
+   ro_code:`function S = Romberg(f, a, b)
+  S = zeros(5,1);
+  for i=1:5
+    S(i) = trapezoidal(f, a, b, 2^(i-1));
+  endfor
+  for j=2:5
+    len=length(S); prev=S;
+    S=(4^(j-1)*prev(2:len)-prev(1:len-1))/(4^(j-1)-1);
+  endfor
+endfunction`,
+   ar_a:`<div class="ar-highlight">رومبرج = شبه المنحرف × 5 مرات + ريتشاردسون × 4 مرات. كل جولة ريتشاردسون تلغي حد خطأ إضافي. النتيجة: دقة h¹⁰ بدل h² الأصلية. هذا تحسين هائل جداً!</div>
+<div class="ar-formula">خطوة ريتشاردسون:
+S_جديد = (4ʲ × S(2:) - S(1:end-1)) / (4ʲ - 1)</div>`,
+   key_formula:"S_new = (4^j·S[2:] - S[1:end-1]) / (4^j-1)"},
+
+  {id:9, cat:"matlab", freq:1, ro_q:"Implementati DVS (Descompunerea Valorilor Singulare) in MATLAB.",
+   ro_a:`<p>DVS calculeaza A=U*S*V'. Pasii: (1) calculeaza A'*A, (2) valori proprii => valori singulare sᵢ=sqrt(λᵢ), (3) vectori proprii => V, (4) uᵢ=(1/sᵢ)*A*vᵢ => U.</p>`,
+   ro_code:`% In MATLAB folositi: [U, S, V] = svd(A)
+% Implementare manuala demonstrativa:
+function [U, S_mat, V] = DVS(A)
+  [m, n] = size(A);
+  B = A' * A;
+  [V, D] = eig(B);
+  [d, idx] = sort(diag(D), 'descend');
+  V = V(:, idx);
+  sv = sqrt(max(d, 0));
+  S_mat = zeros(m, n);
+  for i = 1:min(m,n)
+    S_mat(i,i) = sv(i);
+  endfor
+  U = zeros(m, m);
+  for i = 1:sum(sv > 1e-10)
+    U(:,i) = A * V(:,i) / sv(i);
+  endfor
+endfunction`,
+   ar_a:`<div class="ar-section-title">ما هو DVS / SVD؟</div>
+<div class="ar-highlight">أي مصفوفة A يمكن كتابتها كـ A = U×S×Vᵀ حيث U و V متعامدتان (أعمدتهما متجهات متعامدة) و S قطرية تحتوي القيم المفردة (أرقام موجبة).</div>
+<div class="ar-section-title">من أين تأتي هذه المصفوفات؟</div>
+<div class="ar-steps">
+  <div class="step"><strong>V</strong>: المتجهات الذاتية لـ AᵀA</div>
+  <div class="step"><strong>القيم المفردة s</strong>: = √(القيم الذاتية لـ AᵀA)</div>
+  <div class="step"><strong>U</strong>: uᵢ = (1/sᵢ)×A×vᵢ</div>
+</div>
+<div class="ar-section-title">التطبيقات</div>
+<p>ضغط الصور (نحتفظ بأكبر k قيمة مفردة)، حل الأنظمة الزائدة التحديد، حساب الرتبة الحقيقية للمصفوفة.</p>`,
+   key_formula:"A = U·S·Vᵀ\nsᵢ = √(λᵢ(AᵀA))\nuᵢ = A·vᵢ/sᵢ"},
+
+  {id:10, cat:"matlab", freq:1, ro_q:"Implementati Metoda Puterii pentru calculul valorii proprii dominante + deflatie.",
+   ro_a:`<p>Inmultiri repetate A*x + normalizare => convergenta spre vectorul propriu dominant. Deflatie: A_nou = A - λ₁*u*v' pentru urmatoarea valoare proprie.</p>`,
+   ro_code:`function lambda = MetodaPuterii(A, x0, tol, maxiter)
+  x = x0 / norm(x0);
+  lambda = 0;
+  for k = 1:maxiter
+    y = A * x;
+    lambda_new = x' * y;
+    x_new = y / norm(y);
+    if abs(lambda_new - lambda) < tol
+      lambda = lambda_new; return;
+    endif
+    lambda = lambda_new; x = x_new;
+  endfor
+endfunction`,
+   ar_a:`<div class="ar-section-title">كيف تعمل طريقة القوة؟</div>
+<div class="ar-steps">
+  <div class="step">نبدأ بمتجه عشوائي x₀</div>
+  <div class="step">نكرر: y = A×x ثم x = y/‖y‖ (تطبيع)</div>
+  <div class="step">القيمة الذاتية: λ = xᵀ·A·x (نسبة Rayleigh)</div>
+  <div class="step">نتوقف عند تقارب λ</div>
+</div>
+<div class="ar-highlight">لماذا يتقارب؟ كل ضرب بـ A يضخّم المركبة في اتجاه المتجه الذاتي الأكبر. بعد تطبيع كافٍ تصبح هذه المركبة هي الغالبة.</div>
+<div class="ar-section-title">الانكماش (Deflation)</div>
+<p>بعد إيجاد λ₁ والمتجه u₁، نطرح: A_جديد = A - λ₁×u₁×v₁ᵀ لإلغاء هذه القيمة وإيجاد λ₂ بنفس الطريقة.</p>`,
+   key_formula:"y=A·x, x=y/‖y‖, λ=xᵀ·y\nA_new = A - λ·u·vᵀ"},
+
+  {id:11, cat:"matlab", freq:1, ro_q:"Implementati FFT (Fast Fourier Transform) in MATLAB.",
+   ro_a:`<p>FFT: divide-and-conquer pe indicii pari si impari, reducand O(N²) la O(N·logN).</p>`,
+   ro_code:`% Built-in: fft(x) — folositi asta la examen!
+% Demonstrativ:
+function X = myFFT(x)
+  N = length(x);
+  if N == 1, X = x; return; endif
+  X_even = myFFT(x(1:2:end));
+  X_odd  = myFFT(x(2:2:end));
+  W = exp(-2*pi*1i*(0:N/2-1)/N);
+  X = [X_even + W.*X_odd, X_even - W.*X_odd];
+endfunction`,
+   ar_a:`<div class="ar-section-title">لماذا FFT سريع جداً؟</div>
+<div class="ar-highlight">الحساب المباشر: N² عملية. FFT: N×log₂(N) عملية. مثال: لـ N=1,000,000 نقطة: مباشر = مليار عملية! FFT = 20 مليون فقط (50 ضعفاً أسرع).</div>
+<div class="ar-section-title">الفكرة الذكية</div>
+<div class="ar-steps">
+  <div class="step">قسّم المسألة لنصفين: النقاط ذات الفهرس الزوجي والفردي</div>
+  <div class="step">حلّ كل نصف بشكل منفصل (تكرارية)</div>
+  <div class="step">ادمج النتيجتين في O(N) خطوة</div>
+</div>
+<p>هذا التقسيم يتكرر log₂(N) مرة. في النهاية: N×log₂(N) عملية إجمالاً.</p>`,
+   key_formula:"O(N²) → O(N·log₂N)"},
+
+  // QR
+  {id:12, cat:"qr", freq:5, ro_q:"Aplicati un pas din algoritmul QR cu deplasare pentru o matrice 4x4 (sau 3x3) simetrica tridiagonala. Ce asigura deplasarea?",
+   ro_a:`<p><strong>PASII:</strong></p><p>1. Alege σ = a(n,n) (ultimul element diagonal)</p><p>2. Calculeaza B = A − σ*I</p><p>3. Factorizeaza B cu rotatii Givens => R</p><p>4. Calculeaza Q = G₁ᵀ·G₂ᵀ... (produs transpuse)</p><p>5. A_nou = R*Q + σ*I</p><p><strong>Rotatie Givens</strong> pentru anularea B(i+1,i):</p>`,
+   ro_code:`cos(θ) = B(i,i) / sqrt(B(i,i)² + B(i+1,i)²)
+sin(θ) = -B(i+1,i) / sqrt(B(i,i)² + B(i+1,i)²)
+
+Gᵢ = [cos θ  -sin θ; sin θ  cos θ]  (in blocul (i,i+1))`,
+   ar_a:`<div class="ar-section-title">لماذا الإزاحة (deplasare)؟</div>
+<div class="ar-highlight">بدون إزاحة: سرعة التقارب = |λₙ/λₙ₋₁| وقد تكون بطيئة جداً.<br>مع إزاحة σ≈λₙ: سرعة التقارب = |λₙ-σ|/|λₙ₋₁-σ| → 0 بسرعة كبيرة!</div>
+<div class="ar-section-title">الخطوات</div>
+<div class="ar-steps">
+  <div class="step">اختر σ = العنصر القطري الأخير a(n,n)</div>
+  <div class="step">احسب B = A - σI</div>
+  <div class="step">حلّل B = QR باستخدام دوران Givens (لإلغاء العناصر تحت القطر واحداً تلو الآخر)</div>
+  <div class="step">احسب A_جديد = RQ + σI</div>
+</div>
+<div class="ar-section-title">دوران Givens</div>
+<p>نصنع مصفوفة دوران بزاوية θ لإلغاء عنصر B(i+1,i):</p>
+<div class="ar-formula">cos(θ) = B(i,i) / √(B(i,i)² + B(i+1,i)²)
+sin(θ) = -B(i+1,i) / √(B(i,i)² + B(i+1,i)²)</div>
+<div class="ar-note">⚠️ في الامتحان: قدّم خطوة واحدة فقط. لا تحتاج الوصول للقيم الذاتية النهائية.</div>`,
+   key_formula:"σ = a(n,n)\nB = A - σI = QR\nA_new = RQ + σI"},
+
+  {id:13, cat:"qr", freq:3, ro_q:"Ce realizeaza deplasarea pentru metoda QR?",
+   ro_a:`<p>Deplasarea accelereaza convergenta. Rata de convergenta a lui b(n,n-1) spre 0:</p><p>- Fara deplasare: |λₙ/λₙ₋₁|</p><p>- Cu deplasare σ≈λₙ: |λₙ-σ|/|λₙ₋₁-σ| (mult mai mic)</p><p>In practica: σ = a(n,n) — cel mai aproape de λₙ => convergenta quadratica.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">الإجابة القصيرة: الإزاحة تسرّع التقارب من بطيء إلى تربيعي (سريع جداً).</div>
+<p>بدون إزاحة قد تحتاج مئات الخطوات. بالإزاحة المناسبة قد تكفي 5-10 خطوات فقط!</p>
+<div class="ar-formula">معدل التقارب بدون إزاحة: |λₙ/λₙ₋₁|
+معدل التقارب مع σ≈λₙ:  |λₙ-σ|/|λₙ₋₁-σ| ≈ 0</div>`,
+   key_formula:"Rate = |λₙ-σ|/|λₙ₋₁-σ|"},
+
+  {id:14, cat:"qr", freq:2, ro_q:"Metoda Puterii + deflatie: calculati valorile proprii pentru o matrice Google (3x3).",
+   ro_a:`<p>1. x₀ aleator, repeta x = A*x / ||A*x|| pana converge</p><p>2. λ₁ = x'*A*x (Rayleigh quotient)</p><p>3. Deflatie: A_nou = A - λ₁*u*v' (v ales a.i. v'*u=1)</p><p>4. Repeta pentru λ₂, λ₃</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">مصفوفة Google</div>
+<div class="ar-highlight">G = α×A + (1-α)×(1/n)×E حيث α≈0.85 و A مصفوفة الانتقال و E مصفوفة الواحدات.</div>
+<p>القيمة الذاتية الأكبر = 1 دائماً. المتجه الذاتي المقابل = PageRank (ترتيب أهمية الصفحات).</p>
+<div class="ar-note">PageRank: إذا كانت صفحات مهمة تشير إليك فأنت مهم أيضاً. هذا هو سر جوجل!</div>`,
+   key_formula:"G = α·A + (1-α)·E/n"},
+
+  {id:15, cat:"qr", freq:1, ro_q:"Cum se alege parametrul la Metoda Puterii inverse?",
+   ro_a:`<p>Metoda puterii inverse gaseste valoarea proprie <strong>cea mai apropiata de μ</strong> prin inmultire cu (A-μI)⁻¹.</p><p>μ=0: gaseste valoarea proprie cu modulul cel mai mic. μ=aproximatie cunoscuta: convergenta rapida spre acea valoare.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">طريقة القوة العكسية: بدل ضرب A نحل (A-μI)x=b في كل خطوة. تجد القيمة الذاتية الأقرب لـ μ.</div>
+<p>إذا μ=0: أصغر قيمة ذاتية. إذا μ≈λᵢ المطلوبة: تقارب سريع جداً. هذا الاختيار الذكي لـ μ يوفر آلاف الخطوات.</p>`,
+   key_formula:"(A-μI)xₖ₊₁ = xₖ → تقارب نحو λ الأقرب لـ μ"},
+
+  {id:16, cat:"qr", freq:1, ro_q:"5 pagini web cu linkuri. Construiti matricea Google si explicati PageRank.",
+   ro_a:`<p>G = α*A + (1-α)*(1/n)*E, α≈0.85. PageRank = vectorul propriu dominant al G (asociat val. proprii 1). Reprezinta probabilitatea stationara a unui navigator aleator.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-steps">
+  <div class="step">ابنِ مصفوفة الانتقال A: كل عمود j يمثل روابط الصفحة j (مقسومة على عدد الروابط)</div>
+  <div class="step">أضف عامل "القفز العشوائي": G = 0.85×A + 0.15×(1/n)×E</div>
+  <div class="step">PageRank = المتجه الذاتي لـ G المقابل للقيمة الذاتية 1</div>
+</div>
+<div class="ar-highlight">الصفحة الأكثر أهمية = التي يزورها المتجول العشوائي أكثر في المدى البعيد. هذا بالضبط ما يقيسه PageRank.</div>`,
+   key_formula:"G = α·A + (1-α)·E/n, α=0.85"},
+
+  // DVS
+  {id:17, cat:"dvs", freq:3, ro_q:"DVS — explicati detaliat. Ce sunt U, S, V?",
+   ro_a:`<p>A = U·S·Vᵀ (m×n) unde:</p><p><strong>U (m×m)</strong>: ortogonala — vectorii proprii normalizati ai A·Aᵀ</p><p><strong>S (m×n)</strong>: diagonala — valorile singulare sᵢ=√λᵢ(AᵀA) ≥ 0</p><p><strong>V (n×n)</strong>: ortogonala — vectorii proprii ai AᵀA</p><p>Aplicatii: compresie imagini, pseudoinversa, rangul matricei.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">التحليل إلى قيم مفردة SVD</div>
+<div class="ar-highlight">أي مصفوفة — حتى المستطيلة — تكتب كـ A = U·S·Vᵀ. هذا تعميم للتحليل الطيفي لمصفوفات غير مربعة.</div>
+<div class="ar-section-title">ما معنى كل مصفوفة؟</div>
+<div class="ar-steps">
+  <div class="step"><strong>V</strong>: "اتجاهات الإدخال" — تصف الفضاء المصدر</div>
+  <div class="step"><strong>S</strong>: "مقادير التمدد" — كم تُضخّم A كل اتجاه</div>
+  <div class="step"><strong>U</strong>: "اتجاهات الإخراج" — تصف الفضاء الهدف</div>
+</div>
+<div class="ar-section-title">ضغط الصور</div>
+<p>نحتفظ بأكبر k قيمة مفردة فقط: A_مضغوطة = U[:,:k]·S[:k,:k]·V[:,:k]ᵀ. كلما كبر k كلما زادت الدقة وزاد الحجم.</p>`,
+   key_formula:"A = U·S·Vᵀ\nA⁻¹ = V·S⁻¹·Uᵀ"},
+
+  {id:18, cat:"dvs", freq:3, ro_q:"A=USVᵀ. Aratati ca A⁻¹ exista <=> S⁻¹ exista. Determinati DVS pentru A⁻¹.",
+   ro_a:`<p><strong>Demonstratie:</strong> A=USVᵀ, U,V ortogonale => U⁻¹=Uᵀ, V⁻¹=Vᵀ</p><p>A⁻¹ = (USVᵀ)⁻¹ = (Vᵀ)⁻¹·S⁻¹·U⁻¹ = <strong>V·S⁻¹·Uᵀ</strong></p><p>A⁻¹ exista <=> S⁻¹ exista <=> toate sᵢ ≠ 0.</p><p>DVS pentru A⁻¹: U_nou=V, S_nou=S⁻¹ (1/sᵢ), V_nou=U.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">البرهان</div>
+<div class="ar-formula">A⁻¹ = (USVᵀ)⁻¹ = (Vᵀ)⁻¹·S⁻¹·U⁻¹
+     = V·S⁻¹·Uᵀ  (لأن U,V متعامدتان: U⁻¹=Uᵀ)</div>
+<div class="ar-highlight">A⁻¹ موجودة ⟺ S⁻¹ موجودة ⟺ كل القيم المفردة ≠ 0 ⟺ det(A) ≠ 0</div>
+<div class="ar-section-title">DVS لـ A⁻¹</div>
+<div class="ar-formula">A⁻¹ = V · S⁻¹ · Uᵀ
+U_جديد = V, S_جديد = S⁻¹ (كل sᵢ يصبح 1/sᵢ), V_جديد = U</div>`,
+   key_formula:"A⁻¹ = V·S⁻¹·Uᵀ"},
+
+  // SPLINE
+  {id:19, cat:"spline", freq:4, ro_q:"Sa se calculeze spline-ul natural C2 cu polinoame grad 3 pentru x=[0,1,2], f=[6,4,3].",
+   ro_a:`<p>sᵢ(x) = aᵢ + bᵢ(x-xᵢ) + cᵢ(x-xᵢ)² + dᵢ(x-xᵢ)³</p><p>Din 8 conditii: a₀=6, a₁=4, c₀=0 (natural), c₁=3/4, d₀=1/4, d₁=-1/4, b₀=-9/4, b₁=-3/2</p><p><strong>s₀(x) = 6 - (9/4)x + (1/4)x³</strong></p><p><strong>s₁(x) = 4 - (3/2)(x-1) + (3/4)(x-1)² - (1/4)(x-1)³</strong></p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">الشريحة الطبيعية C²</div>
+<div class="ar-highlight">نريد منحنى ناعم يمر بالنقاط الثلاث. "ناعم" يعني: الدالة مستمرة (C⁰)، الميول متساوية عند الوصل (C¹)، الانحناء متساوٍ عند الوصل (C²).</div>
+<div class="ar-section-title">الشروط الثمانية (8 مجاهيل)</div>
+<div class="ar-steps">
+  <div class="step">s₀(0)=6 → a₀=6</div>
+  <div class="step">s₀(1)=4 → b₀+c₀+d₀=-2</div>
+  <div class="step">s₁(1)=4 → a₁=4</div>
+  <div class="step">s₁(2)=3 → b₁+c₁+d₁=-1</div>
+  <div class="step">s₀'(1)=s₁'(1) → b₀+2c₀+3d₀=b₁ (استمرار الميل)</div>
+  <div class="step">s₀''(1)=s₁''(1) → 2c₀+6d₀=2c₁ (استمرار الانحناء)</div>
+  <div class="step">s₀''(0)=0 → c₀=0 (شرط الطبيعية)</div>
+  <div class="step">s₁''(2)=0 → 2c₁+6d₁=0 (شرط الطبيعية)</div>
+</div>
+<div class="ar-formula">الحل: b₀=-9/4, c₀=0, d₀=1/4
+      a₁=4, b₁=-3/2, c₁=3/4, d₁=-1/4</div>`,
+   key_formula:"c₀=0, d₀=1/4\ns₀(x)=6-(9/4)x+(1/4)x³"},
+
+  {id:20, cat:"spline", freq:3, ro_q:"Construiti o interpolare spline continua din functiile ae^x+b si clogx+d pentru o functie data in 3 puncte.",
+   ro_a:`<p>x=[0,1,2], f=[-4,1,10]. s₀=ae^x+b, s₁=clog(x)+d.</p><p>Continuitate in x=1: s₀(1)=s₁(1). Rezultat: a=5/(e-1), b=-4-5/(e-1), c=9/log2, d=1.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">شريحة بدوال مختلطة: القطعة الأولى دالة أسية والثانية لوغاريتمية. الشروط نفسها: المرور بالنقاط، والتساوي عند نقطة الوصل x=1.</div>
+<div class="ar-steps">
+  <div class="step">s₀(0)=a+b=-4</div>
+  <div class="step">s₁(1)=c·ln(1)+d=d=1</div>
+  <div class="step">s₁(2)=c·ln(2)+1=10 → c=9/ln(2)</div>
+  <div class="step">s₀(1)=ae+b=1 والاستمرارية</div>
+  <div class="step">من s₀(0): b=-4-a → ae-4-a=1 → a(e-1)=5 → a=5/(e-1)</div>
+</div>`,
+   key_formula:"a=5/(e-1), b=-4-a\nc=9/ln(2), d=1"},
+
+  {id:21, cat:"spline", freq:2, ro_q:"La ce se refera clasa unui spline? Ce clasa au splinele cu polinoame grad 3?",
+   ro_a:`<p>Clasa C^k = derivatele 0,...,k continue la noduri.</p><p>Spline cu pol. grad 3: clasa maxima C^2 (nu C^3 — ar impune prea multe constrangeri). C^0=continuitate, C^1=panta continua, C^2=curbura continua.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">درجة الشريحة = ناعمة بقدر ماذا؟</div>
+<div class="ar-highlight">C⁰: الدالة مستمرة فقط (بلا قفزات). C¹: الميل مستمر (بلا زوايا حادة). C²: الانحناء مستمر (بلا "نقطات" مفاجئة). بولينومات الدرجة 3 تعطي C² كحد أقصى.</div>
+<p>لماذا C² وليس C³؟ لأن القطعة المكعبة لها 4 معاملات. فرض تساوي المشتقات 0,1,2,3 عند كل نقطة وصل سيستهلك كل الحرية المتاحة ويجعل المنحنى صلباً جداً.</p>`,
+   key_formula:"bولينوم درجة 3 → شريحة C²"},
+
+  {id:22, cat:"spline", freq:3, ro_q:"Ce forma are matricea pentru spline C2? Dar pentru tensionate?",
+   ro_a:`<p>Matricea e <strong>tridiagonala, strict diagonal dominanta</strong>.</p><p>Natural: s₀''(x₀)=0 si sₙ''(xₙ)=0 => prima/ultima linie [1,0,0,...]</p><p>Tensionat: s₀'(x₀)=f'(x₀), sₙ'(xₙ)=f'(xₙ) => prima linie [2h₀, h₀], ultima linie [hₙ₋₁, 2hₙ₋₁].</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">مصفوفة النظام ثلاثية القطر (tridiagonal) أي كل صف له 3 عناصر فقط غير صفرية. هذا يجعل الحل سريعاً جداً بخوارزمية Thomas.</div>
+<div class="ar-section-title">الفرق بين الطبيعية والمشدودة</div>
+<p><strong>طبيعية:</strong> s''=0 عند الطرفين → الصف الأول والأخير = [1, 0, 0,...]</p>
+<p><strong>مشدودة:</strong> s'=f' عند الطرفين → الصف الأول يحتوي [2h₀, h₀] بدل [1,0,0]</p>
+<div class="ar-note">الشريحة المشدودة أكثر دقة إذا عرفنا المشتقات الحدية، لكنها تحتاج معلومات إضافية.</div>`,
+   key_formula:"مصفوفة ثلاثية القطر\nطبيعية: s''=0 عند الطرفين"},
+
+  {id:23, cat:"spline", freq:1, ro_q:"Spline C2 cu s0 polinom grad 2 si s1=ax+b+c(1-x)e^x. x=[-1,0,1], f=[6,4,3].",
+   ro_a:`<p>s₀(x)=A+B(x+1)+C(x+1)² pe [-1,0], s₁(x)=ax+b+c(1-x)eˣ pe [0,1].</p><p>8 conditii: interpolare in 3 puncte + continuitate s, s', s'' in x=0.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">شريحة مختلطة: C² عند x=0 تعني 3 شروط إضافية: تساوي الدالة والمشتقة الأولى والمشتقة الثانية. مع 3 شروط إسقاط لدينا 6 شروط لـ 6 مجاهيل.</div>
+<p>s₁'=a+c(-eˣ+(1-x)eˣ)=a-cxeˣ → s₁'(0)=a</p>
+<p>s₁''=-ceˣ-cxeˣ=-c(1+x)eˣ → s₁''(0)=-c</p>`,
+   key_formula:"s₀''(0)=2C, s₁''(0)=-c → C=-c/2"},
+
+  {id:24, cat:"spline", freq:1, ro_q:"De ce putem aproxima o functie prin polinom? Forma polinomului Lagrange.",
+   ro_a:`<p>Prin n+1 puncte distincte trece exact un polinom de grad ≤n (unicitate din determinantul Vandermonde ≠0).</p><p>Forma Lagrange: Pₙ(x) = Σ f(xᵢ)·Lᵢ(x) unde Lᵢ(x) = Π_{j≠i} (x-xⱼ)/(xᵢ-xⱼ)</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">لماذا يوجد بولينوم فريد؟ لأن نظام Vandermonde: V·a=y له محدد ≠0 عندما تكون النقاط متمايزة. إذن A له حل وحيد.</div>
+<p>صيغة لاغرانج: كل Lᵢ(x) هو بولينوم درجة n يساوي 1 عند xᵢ و 0 عند كل النقاط الأخرى. الجمع الموزون يعطي البولينوم الوحيد.</p>`,
+   key_formula:"Pₙ(x) = Σ f(xᵢ)·Lᵢ(x)\nLᵢ(xⱼ) = δᵢⱼ"},
+
+  {id:25, cat:"spline", freq:1, ro_q:"Cati parametri la Hermite? Ce conditii?",
+   ro_a:`<p>n+1 noduri cu valori si derivate prime: 2(n+1) parametri. Polinom de grad 2n+1.</p><p>Conditii: H(xᵢ)=f(xᵢ) si H'(xᵢ)=f'(xᵢ) pentru i=0,...,n.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">إسقاط هيرميت: معطى ليس فقط قيمة الدالة بل والمشتقة في كل نقطة. 2(n+1) شرط → بولينوم درجة 2n+1. أدق من لاغرانج لأن لدينا معلومات أكثر.</div>`,
+   key_formula:"2(n+1) معامل, درجة 2n+1"},
+
+  {id:26, cat:"spline", freq:1, ro_q:"Trapeze pe [0,2] da 4, Simpson da 2. Calculati f(1).",
+   ro_a:`<p>Trapeze: f(0)+f(2)=4. Simpson: (f(0)+4f(1)+f(2))/3=2 => 4+4f(1)=6 => <strong>f(1) = 0.5</strong></p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-formula">شبه المنحرف على [0,2]: f(0)+f(2) = 4
+سيمبسون على [0,2]: (f(0)+4f(1)+f(2))/3 = 2
+→ 4 + 4f(1) = 6 → f(1) = 0.5</div>
+<div class="ar-highlight">سؤال ذكي! يستخدم معادلتين لإيجاد f(1) دون معرفة الدالة الصريحة.</div>`,
+   key_formula:"f(1) = 0.5"},
+
+  {id:27, cat:"spline", freq:3, ro_q:"Determinati cel mai mare pas h pentru interpolarea lui lnx pe [1,10] cu precizie data.",
+   ro_a:`<p>Eroare interpolare grad n: |E| ≤ M_{n+1}/(4(n+1)) · h^{n+1}</p><p>Pentru lnx, grad 2: f'''(x)=2/x³, max pe [1,10] la x=1: M₃=2</p><p>|E| ≤ 2/12 · h³ ≤ 10⁻⁶ => h ≤ (6·10⁻⁶)^{1/3} ≈ 0.0182</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-formula">|خطأ| ≤ M_(n+1) / (4(n+1)) × h^(n+1)
+للدرجة 2: M₃ = max|f'''(x)| = 2 (عند x=1)
+h³/6 ≤ 10⁻⁶ → h ≤ (6×10⁻⁶)^(1/3) ≈ 0.018</div>
+<p>يعني نحتاج على الأقل 500 نقطة على [1,10] لهذه الدقة!</p>`,
+   key_formula:"h ≤ (ε·4(n+1)/M_{n+1})^(1/(n+1))"},
+
+  // BEZIER
+  {id:28, cat:"bezier", freq:5, ro_q:"Generati polinoamele Bezier (Bernstein) si desenati curba din 4 puncte. Algoritmul Casteljau. (BONUS 1.5p)",
+   ro_a:`<p>Bernstein: B^n_i(t) = C(n,i)·t^i·(1-t)^{n-i}</p><p>Curba Bezier: B(t) = Σ Pᵢ·B^n_i(t)</p><p><strong>Casteljau</strong> (P0,P1,P2,P3):</p><p>Nivel 1: B₀₁=(1-t)P₀+tP₁, B₁₂=(1-t)P₁+tP₂, B₂₃=(1-t)P₂+tP₃</p><p>Nivel 2: B₀₁₂=(1-t)B₀₁+tB₁₂, B₁₂₃=(1-t)B₁₂+tB₂₃</p><p>Nivel 3: B(t)=(1-t)B₀₁₂+tB₁₂₃</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">بولينومات برنشتاين</div>
+<div class="ar-formula">B^n_i(t) = C(n,i) × tⁱ × (1-t)^(n-i),  t∈[0,1]</div>
+<div class="ar-highlight">للدرجة 3: B⁰=(1-t)³, B¹=3t(1-t)², B²=3t²(1-t), B³=t³. مجموعها=1 دائماً.</div>
+<div class="ar-section-title">خوارزمية كاستلجو (الأذكى حسابياً)</div>
+<div class="ar-steps">
+  <div class="step">المستوى 1: نقاط على أضلاع المضلع: B₀₁=(1-t)P₀+tP₁, B₁₂=(1-t)P₁+tP₂, B₂₃=(1-t)P₂+tP₃</div>
+  <div class="step">المستوى 2: B₀₁₂=(1-t)B₀₁+tB₁₂, B₁₂₃=(1-t)B₁₂+tB₂₃</div>
+  <div class="step">المستوى 3: B(t)=(1-t)B₀₁₂+tB₁₂₃ = نقطة على المنحنى</div>
+</div>
+<div class="ar-section-title">للرسم</div>
+<p>ارسم P₀,P₁,P₂,P₃ مع خطوط منقطة بينهما (مضلع التحكم). المنحنى يبدأ من P₀، يُشدّ نحو P₁ وP₂ دون المرور بهما، وينتهي عند P₃.</p>
+<div class="ar-note">💡 للامتحان: قدّم الرسم + الصيغة العامة + خطوات كاستلجو لنقطتين مثلاً t=0.5.</div>`,
+   key_formula:"B(t) = Σ Pᵢ·B^n_i(t)\nكاستلجو: تطبيق تكراري للتوسط الموزون"},
+
+  {id:29, cat:"bezier", freq:1, ro_q:"Bezier din 3 puncte in plan + aproximati integrala.",
+   ro_a:`<p>B(t)=(1-t)²P₀+2t(1-t)P₁+t²P₂, t∈[0,1]</p><p>Integrala: ∫ f ds ≈ Σ f(B(tᵢ))·|B'(tᵢ)|·Δt cu orice quadratura pe [0,1].</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">منحنى بيزييه التربيعي (3 نقاط): B(t)=(1-t)²P₀+2t(1-t)P₁+t²P₂. لحساب التكامل نُكيّف سيمبسون على t∈[0,1] مع عامل |B'(t)|.</div>
+<div class="ar-formula">B'(t) = 2(1-t)(P₁-P₀) + 2t(P₂-P₁)
+∫_curve f ds ≈ Σ f(B(tᵢ))·|B'(tᵢ)|·Δt</div>`,
+   key_formula:"B(t)=(1-t)²P₀+2t(1-t)P₁+t²P₂"},
+
+  {id:30, cat:"bezier", freq:1, ro_q:"Desenati o curba Bezier din 4 puncte necoplanare (3D).",
+   ro_a:`<p>Aceeasi formula Bernstein dar punctele sunt in R³. B(t)=(Bx(t),By(t),Bz(t)) aplicat pe fiecare coordonata separat.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">في الفضاء 3D: نفس الصيغة لكل إحداثية على حدة. B(t)=(Bx(t), By(t), Bz(t)). يُستخدم في تصميم أجسام الطائرات والسيارات والتحريك ثلاثي الأبعاد.</div>`,
+   key_formula:"B(t) = (Bx(t), By(t), Bz(t))"},
+
+  // FFT
+  {id:31, cat:"fft", freq:4, ro_q:"Explicati, fara formule, Fast Fourier Transformation (FFT).",
+   ro_a:`<p>Calcul direct pentru 2m puncte: <strong>(2m)² operatii</strong>. FFT: <strong>O(m·log₂m) operatii</strong>.</p><p>Optimizare: divide 2m puncte in doua seturi de m (pari/impari), rezolva recursiv, combina. Constantele cₖ (complexe) se calculeaza din aₖ, bₖ prin formula Euler: e^{iz}=cos(z)+i·sin(z).</p><p>Aplicatii: MP3, JPEG, analiza spectrala, comunicatii.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">المشكلة والحل</div>
+<div class="ar-highlight">الحساب المباشر للمعاملات الفورييه: (2m)² عملية. FFT: O(m·log₂m) عملية فقط. لـ m=مليون: المباشر يحتاج مليون سنة، FFT يحتاج ثانية واحدة!</div>
+<div class="ar-section-title">كيف تعمل FFT؟</div>
+<div class="ar-steps">
+  <div class="step">قسّم N=2m نقطة لمجموعتين: ذات فهرس زوجي وفردي</div>
+  <div class="step">حلّ كل مجموعة بشكل منفصل (تكرار حتى N=1)</div>
+  <div class="step">ادمج النتيجتين في N خطوة باستخدام صيغة Euler: e^{iz}=cos(z)+i·sin(z)</div>
+</div>
+<div class="ar-note">التطبيقات: ضغط الموسيقى (MP3)، ضغط الصور (JPEG)، تحليل الإشارات الراديوية، GPS، MRI.</div>`,
+   key_formula:"O(N²) → O(N·log₂N)\nعبر التقسيم المتكرر"},
+
+  {id:32, cat:"fft", freq:4, ro_q:"Explicati FFT tinand cont de optimizarea sistemului de ecuatii. Cum se calculeaza coeficientii?",
+   ro_a:`<p>Coeficientii Fourier discreti: cₖ = (1/N)·Σ f(xⱼ)·e^{-2πijk/N}</p><p>FFT calculeaza toti N coeficienti simultan in O(N·logN).</p><p>Odata ce cₖ determinati: aₖ = 2·Re(cₖ), bₖ = -2·Im(cₖ) (formula Euler).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">معاملات فورييه المتقطعة: cₖ = (1/N)·Σ f(xⱼ)·e^{-2πijk/N}. كل cₖ يحتاج عادةً N ضرب. لـ N معامل: N² ضرب. FFT تستغل تناظر e^{iz} لتحسب الكل في N·log₂N.</div>
+<div class="ar-formula">بعد الحصول على cₖ:
+aₖ = 2·Re(cₖ)  (معامل جيب التمام)
+bₖ = -2·Im(cₖ) (معامل الجيب)</div>`,
+   key_formula:"cₖ = (1/N)Σf(xⱼ)e^{-2πijk/N}"},
+
+  {id:33, cat:"fft", freq:3, ro_q:"Ce inseamna aproximare continua trigonometrica in sensul CMMP? Unde se aplica FFT?",
+   ro_a:`<p>Se cauta cea mai buna combinatie a bazei {1/√2, sin(x), cos(x),...,sin(nx),cos(nx)} cu w(x)=1. Sistemul GRAM e diagonal => coeficientii Fourier cₖ*=&lt;f,uₖ&gt; se calculeaza independent.</p><p>FFT: semnale audio/video, compresie, analiza spectrala, ecuatii diferentiale periodice.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">لماذا المثلثية مميزة؟</div>
+<div class="ar-highlight">الدوال sin وcos متعامدة بعضها مع بعض: ∫sin(mx)cos(nx)dx = 0 لـ m≠n. هذا يجعل مصفوفة غرام قطرية → كل معامل يُحسب باستقلالية تامة!</div>
+<div class="ar-formula">cₖ* = &lt;f, uₖ&gt; = ∫f(x)·uₖ(x)dx</div>
+<p>FFT تستغل هذا الهيكل للحساب السريع. التطبيقات: كل معالجة إشارات رقمية تقريباً.</p>`,
+   key_formula:"cₖ* = ⟨f, uₖ⟩ (مستقل عن المعاملات الأخرى)"},
+
+  {id:34, cat:"fft", freq:2, ro_q:"Sistem cu determinant GRAM. Ce sunt coeficientii Fourier?",
+   ro_a:`<p>Sistemul GRAM: G·c = b unde Gᵢⱼ = &lt;uᵢ,uⱼ&gt;. Simetric si rau conditionat.</p><p>Daca {uₖ} ortonormata: G = I => coeficientii Fourier cₖ* = &lt;f,uₖ&gt; direct.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">مصفوفة غرام: Gᵢⱼ = ⟨uᵢ,uⱼ⟩. إذا الدوال الأساسية متعامدة تماماً → G = مصفوفة وحدة → النظام يُحل مباشرة بلا حسابات! كل cₖ = ⟨f,uₖ⟩ بمعادلة واحدة.</div>`,
+   key_formula:"Gᵢⱼ=⟨uᵢ,uⱼ⟩\ncₖ*=⟨f,uₖ⟩ (إذا قاعدة متعامدة)"},
+
+  // CMMP
+  {id:35, cat:"cmmp", freq:3, ro_q:"Demonstrati ca g* (cel mai bun aproximant CMMP) este unic. Proprietatea <f-g*,g>=0.",
+   ro_a:`<p>Presupunem g₁* si g₂* ambele solutii. Din proprietate: &lt;f-g₁*,g&gt;=0 si &lt;f-g₂*,g&gt;=0 => &lt;g₂*-g₁*,g&gt;=0 ∀g∈G. Luam g=g₂*-g₁*: ||g₂*-g₁*||²=0 => <strong>g₁*=g₂*</strong>. Contradictie. QED.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">البرهان بالتناقض</div>
+<div class="ar-steps">
+  <div class="step">نفرض وجود g₁* وg₂* كلاهما أفضل تقريب</div>
+  <div class="step">من الخاصية المميزة: ⟨f-g₁*,g⟩=0 و ⟨f-g₂*,g⟩=0 لكل g∈G</div>
+  <div class="step">بالطرح: ⟨g₂*-g₁*,g⟩=0 لكل g∈G</div>
+  <div class="step">نختار g=g₂*-g₁* (هو في G): ‖g₂*-g₁*‖²=0</div>
+  <div class="step">إذن g₁*=g₂* — تناقض!</div>
+</div>
+<div class="ar-highlight">الخاصية ⟨f-g*,g⟩=0 تعني: الخطأ عمودي على الفضاء G. مثل الإسقاط الهندسي على مستوٍ.</div>`,
+   key_formula:"⟨f-g*,g⟩=0 ∀g∈G\n→ g* وحيد"},
+
+  {id:36, cat:"cmmp", freq:2, ro_q:"Deduceti matricea coeficientilor pentru aproximarea CMMP cu polinom grad n.",
+   ro_a:`<p>Minimizare E = Σ[yᵢ-(a₀+a₁xᵢ+...+aₙxᵢⁿ)]². Conditii ∂E/∂aⱼ=0 duc la sistemul NORMAL: A·a=b cu Aᵢⱼ=Σxₖ^{i+j-2}, bᵢ=Σyₖ·xₖ^{i-1}. Matricea e simetrica si pozitiv definita.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-formula">نشتق E بالنسبة لكل aⱼ ونساوي الصفر:
+Σₖ xₖʲ · Σᵢ aᵢ·xₖⁱ = Σₖ xₖʲ·yₖ
+
+النظام: [Sᵢ₊ⱼ₋₂]·a = [Tⱼ]
+Sₖ = Σxᵢᵏ,  Tₖ = Σyᵢ·xᵢᵏ</div>
+<div class="ar-highlight">المصفوفة متناظرة وإيجابية التعريف → تُحل بكفاءة بتحليل Cholesky.</div>`,
+   key_formula:"Aᵢⱼ=Σxₖ^(i+j-2)\nbᵢ=Σyₖ·xₖ^(i-1)"},
+
+  {id:37, cat:"cmmp", freq:1, ro_q:"Explicati conceptul 'in sensul celor mai mici patrate'.",
+   ro_a:`<p>CMMP apare cand datele sunt perturbate de erori. In loc sa impunem trecerea exacta prin puncte (interpolat, sensibil la erori), cautam g* care minimizeaza E=Σ[yᵢ-g(xᵢ)]².</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">لماذا نحتاجه؟ البيانات الحقيقية تحتوي ضوضاء. إذا أجبرنا المنحنى على المرور بكل نقطة (إسقاط) سيضخّم الضوضاء. CMMP يجد أفضل منحنى "بالقرب" من جميع النقاط بشكل متوازن.</div>
+<div class="ar-formula">E = Σ(yᵢ - g(xᵢ))² → أصغر ما يمكن</div>
+<p>التطبيقات: خط الانحدار في الإحصاء، معالجة الإشارات، التعلم الآلي.</p>`,
+   key_formula:"E=Σ(yᵢ-g(xᵢ))² → min"},
+
+  {id:38, cat:"cmmp", freq:1, ro_q:"Cum se determina polinomul minimax? 2 metode.",
+   ro_a:`<p>Minimax: minimizeaza ||f-p||∞ = max|f(x)-p(x)|.</p><p><strong>Cebisev</strong>: p* caracterizat de f-p* cu n+2 oscilatii alternante (echeiosci latie).</p><p><strong>Remes</strong>: algoritm iterativ — alege n+2 puncte extreme, rezolva sistem, gaseste noi puncte extreme, repeta.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">مشكلة الحد الأقصى</div>
+<div class="ar-highlight">نريد تصغير أقصى خطأ ممكن: min_p max_x |f(x)-p(x)|. هذا أصعر من CMMP لأننا نهتم بأسوأ حالة.</div>
+<div class="ar-section-title">نظرية تشيبيشيف</div>
+<p>البولينوم الأمثل p* موجود ووحيد. الخطأ e(x)=f(x)-p*(x) يتذبذب بين +E و-E عند n+2 نقطة على الأقل (بالتناوب). هذا التذبذب المتناوب هو علامة الأمثلية.</p>
+<div class="ar-section-title">خوارزمية ريمز (التكرارية)</div>
+<div class="ar-steps">
+  <div class="step">ابدأ بـ n+2 نقطة أولية</div>
+  <div class="step">حلّ نظاماً خطياً لإيجاد p وقيمة الخطأ E</div>
+  <div class="step">ابحث عن النقاط التي |e(x)|=max (النقاط الجديدة)</div>
+  <div class="step">كرر حتى الأمثلية</div>
+</div>`,
+   key_formula:"min_p ‖f-p‖∞\nn+2 تذبذبات متناوبة"},
+
+  {id:39, cat:"cmmp", freq:1, ro_q:"Ce polinoame se folosesc pentru cel mai bun aproximant uniform?",
+   ro_a:`<p>Polinoamele Cebisev: Tₙ(x)=cos(n·arccos(x)) pe [-1,1]. Proprietati: |Tₙ(x)|≤1, n+1 puncte de maxim cu semne alternante. Radacinile Tₙ sunt nodurile optime de interpolare (minimizeaza eroarea maxima).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">بولينومات تشيبيشيف T_n(x) = cos(n·arccos(x)). تتذبذب بين -1 و +1 على [-1,1] بأكثر "توازن" ممكن. جذورها هي أفضل نقاط إسقاط (تتجنب ظاهرة رانج).</div>
+<div class="ar-formula">xₖ = cos((2k+1)π/(2n)), k=0,...,n-1  (جذور Tₙ)
+‖Tₙ/2^(n-1)‖∞ = 1/2^(n-1)  (أصغر معيار ممكن لبولينوم وحدي)</div>`,
+   key_formula:"Tₙ(x)=cos(n·arccos(x))\nجذور: xₖ=cos((2k+1)π/(2n))"},
+
+  {id:40, cat:"cmmp", freq:1, ro_q:"Polinomul Cebisev grad 2 pentru f:[-5,3]->R, f(x)=2x+1.",
+   ro_a:`<p>تحويل [-5,3] → [-1,1]: x=4t-1. f(4t-1)=8t-1 (linear). Polinomul minimax de grad 1 pentru o functie liniara = functia insasi (eroarea = 0). Deci p*(x) = 2x+1.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">الدالة 2x+1 هي بولينوم درجة 1 بالفعل! إذن أفضل تقريب ببولينوم درجة 1 أو 2 هو الدالة نفسها (الخطأ = صفر تماماً). لا حاجة لأي حسابات إضافية.</div>
+<p>الحالة المثيرة للاهتمام: إذا كانت f من درجة أعلى (مثل درجة 3)، نطرح الحد الغالب المُعيَّر ببولينوم تشيبيشيف.</p>`,
+   key_formula:"p*(x)=2x+1 (الخطأ=0)"},
+
+  {id:41, cat:"cmmp", freq:1, ro_q:"Minimax grad 1 pentru f(x)=x³-x²+3x pe [-1,1], exact si cu Remes.",
+   ro_a:`<p>Polinomul minimax de grad 1: p*(x)=ax+b. Eroarea e(x)=x³-x²+(3-a)x-b trebuie sa oscileze cu 3 semne alternante. Din calcul: p*(x)≈3x (termenul dominant x³-x² contribuie minim).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">e(x) = x³-x²+(3-a)x-b يجب أن يتذبذب في 3 نقاط. نجد a,b بحيث e(x₁)=E, e(x₂)=-E, e(x₃)=E (أو العكس).</div>
+<p>بخوارزمية ريمز التكرارية: نبدأ بـ x = {-1, 0, 1} ونحسن تدريجياً حتى تساوي قيم الخطأ القصوى.</p>`,
+   key_formula:"3 نقاط تذبذب, كل خطأ = ±E"},
+
+  // INTEGRARE
+  {id:42, cat:"integrare", freq:5, ro_q:"Explicati grafic quadraturile adaptive. Uneori + gaussiene adaptive.",
+   ro_a:`<p>Formulele uniforme ineficiente cand functia variaza mult local.</p><p>Algoritm: I(a,b) cu Simpson, I(a,m)+I(m,b) cu pas mai mic. Daca |I(a,b)-I(a,m)-I(m,b)| &lt; ε => accepta. Altfel subdivide recursiv.</p><p>Gauss adaptive: noduri Gauss pe fiecare subinterval in loc de Simpson.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">لماذا نحتاج التكيف؟</div>
+<div class="ar-highlight">إذا الدالة ترتفع بسرعة في منطقة وتكون مستقرة في أخرى، الخطوة الموحدة مُهدِرة. نستخدم خطوات صغيرة حيث يلزم وكبيرة حيث يكفي.</div>
+<div class="ar-section-title">الخوارزمية</div>
+<div class="ar-steps">
+  <div class="step">احسب I(a,b) بسيمبسون على [a,b] بأكمله</div>
+  <div class="step">احسب I(a,m)+I(m,b) بسيمبسون على نصفين</div>
+  <div class="step">إذا |الفرق| &lt; ε → اقبل. وإلا → قسّم كل نصف بشكل منفصل</div>
+</div>
+<div class="ar-section-title">التكامل الغاوسي التكيفي</div>
+<p>نفس المنطق لكن بدل سيمبسون نستخدم نقاط غاوس على كل قطعة فرعية. أدق مع عدد أقل من التقييمات.</p>
+<div class="ar-note">💡 للرسم في الامتحان: ارسم دالة عليها قمة حادة في بعض المناطق. أظهر قطعاً صغيرة عند القمة وكبيرة في المناطق المستقرة.</div>`,
+   key_formula:"|I(a,b)-I(a,m)-I(m,b)| < ε → اقبل\nوإلا → قسّم"},
+
+  {id:43, cat:"integrare", freq:4, ro_q:"Explicati grafic Trapeze si Simpson compuse + generalizare Newton-Cotes.",
+   ro_a:`<p><strong>Trapeze compuse</strong>: n intervale, polinom grad 1 per interval. I≈h/2·(f(x₀)+f(xₙ)+2Σf(xᵢ)). Eroare O(h²).</p><p><strong>Simpson compusa</strong>: n par, parabole la fiecare 2 intervale. I≈h/3·(f(x₀)+f(xₙ)+4Σ_{impar}+2Σ_{par}). Eroare O(h⁴).</p><p><strong>Newton-Cotes</strong>: generalizare cu polinom grad n => eroare O(h^{n+1}) sau O(h^{n+2}) pentru n par.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">شبه المنحرف المركب</div>
+<div class="ar-highlight">نقسم [a,b] إلى n قطعة ونقرب كل قطعة بخط مستقيم (مساحة شبه منحرف). الدقة: O(h²).</div>
+<div class="ar-formula">I ≈ (h/2)·(f(x₀)+f(xₙ)+2·Σf(xᵢ))</div>
+<div class="ar-section-title">سيمبسون المركبة</div>
+<div class="ar-highlight">n يجب أن يكون زوجياً. نقرب كل قطعتين بقطعة مكافئة. الدقة: O(h⁴) — أفضل بكثير!</div>
+<div class="ar-formula">I ≈ (h/3)·(f(x₀)+f(xₙ)+4·Σf_{فردي}+2·Σf_{زوجي})</div>
+<div class="ar-section-title">نيوتن-كوتس: التعميم</div>
+<p>n+1 نقطة متساوية المسافة → بولينوم درجة n → خطأ O(h^(n+1)). مثيرة للاهتمام: الدرجات الزوجية تعطي دقة إضافية مجانية (O(h^(n+2)) بدل O(h^(n+1))).</p>`,
+   key_formula:"Trapeze: O(h²)\nSimpson: O(h⁴)\nNC(n par): O(h^(n+2))"},
+
+  {id:44, cat:"integrare", freq:2, ro_q:"Deduceti quadratura cu grad maxim: ∫_{a}^{b} f(x)dx ≈ c1*f(x1)+c2*f(x2).",
+   ro_a:`<p>4 necunoscute (c₁,c₂,x₁,x₂) => exactitate pentru grad 0,1,2,3. Pe [-1,1] din simetrie: x₂=-x₁, c₁=c₂=1. Din f=x²: 2x₁²=2/3 => x₁=1/√3. Formula Gauss-Legendre 2 puncte, grad valabilitate 3.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">الفكرة الذكية</div>
+<div class="ar-highlight">لدينا 4 مجاهيل: c₁,c₂,x₁,x₂. يمكن فرض الدقة لـ f=1,x,x²,x³ (4 شروط). الحل: نقاط غاوس-لوجاندر!</div>
+<div class="ar-steps">
+  <div class="step">f=1: c₁+c₂=2 (التكامل على [-1,1])</div>
+  <div class="step">f=x: c₁x₁+c₂x₂=0 → x₂=-x₁ (التناظر)</div>
+  <div class="step">f=x²: 2x₁²·(c₁)=2/3 → x₁=1/√3</div>
+  <div class="step">c₁=c₂=1</div>
+</div>
+<div class="ar-formula">∫₋₁¹ f(x)dx ≈ f(-1/√3) + f(1/√3)
+درجة الصحة = 3 (تفشل لـ f=x⁴)</div>
+<div class="ar-note">مقارنة: شبه المنحرف (نقطتان عند ±1) له درجة صحة 1 فقط. غاوس (نقطتان داخليتان) له درجة 3!</div>`,
+   key_formula:"x₁=1/√3, x₂=-1/√3, c₁=c₂=1"},
+
+  {id:45, cat:"integrare", freq:4, ro_q:"Determinati c0, c1, x1 astfel incat quadratura ∫₀¹ f(x)dx = c0*(f(0)+f(x1))+c1*f(x1) sa aiba grad maxim.",
+   ro_a:`<p>Din f=1: 2c₀+c₁=1. Din f=x: (c₀+c₁)x₁=1/2. Din f=x²: (c₀+c₁)x₁²=1/3 => x₁=2/3. c₀+c₁=3/4, c₀=1/4, c₁=1/2. Verificare f=x³: esueaza => <strong>grad valabilitate = 2</strong>.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-steps">
+  <div class="step">f=1: 1 = 2c₀+c₁</div>
+  <div class="step">f=x: 1/2 = (c₀+c₁)x₁</div>
+  <div class="step">f=x²: 1/3 = (c₀+c₁)x₁²</div>
+  <div class="step">من (2) و(3): x₁ = (1/3)/(1/2) = 2/3</div>
+  <div class="step">c₀+c₁ = 3/4, ثم c₀=1/4, c₁=1/2</div>
+</div>
+<div class="ar-formula">النتيجة: c₀=1/4, c₁=1/2, x₁=2/3
+درجة الصحة = 2 (تفشل لـ f=x³)</div>`,
+   key_formula:"c₀=1/4, c₁=1/2, x₁=2/3\nدرجة الصحة=2"},
+
+  {id:46, cat:"integrare", freq:2, ro_q:"Formula gaussiana de integrare ∫₋₁⁰ f(x)dx ≈ a1f(x1)+a2f(x2)+a3f(x3).",
+   ro_a:`<p>3 puncte => 6 necunoscute => grad max 2*3-1=5. Nodurile = radacinile polinomului Legendre de grad 3 transformat pe [-1,0]. Greutatile a₁=a₃=5/18, a₂=4/9.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">n نقاط غاوس تعطي دقة من درجة 2n-1. لـ n=3: درجة 5 (تكامل دقيق لكل بولينوم حتى الدرجة 5!).</div>
+<div class="ar-formula">النقاط: جذور بولينوم لوجاندر P₃ المحوّل إلى [-1,0]
+الأوزان: a₁=a₃=5/18, a₂=8/18=4/9</div>`,
+   key_formula:"3 نقاط غاوس → درجة صحة 5"},
+
+  {id:47, cat:"integrare", freq:1, ro_q:"Calculati ∫₀² ln(1+x²)dx cu trapeze compuse n=4.",
+   ro_a:`<p>h=0.5. f(0)=0, f(0.5)=ln(1.25)≈0.223, f(1)=ln2≈0.693, f(1.5)=ln3.25≈1.179, f(2)=ln5≈1.609.</p><p>I ≈ 0.25*(0+1.609+2*(0.223+0.693+1.179)) ≈ 0.25*5.799 ≈ <strong>1.450</strong> (exact≈1.477)</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-formula">h = (2-0)/4 = 0.5
+I ≈ (h/2)·(f(0)+f(2)+2·(f(0.5)+f(1)+f(1.5)))
+  = 0.25·(0+1.609+2·(0.223+0.693+1.179))
+  = 0.25·5.799 ≈ 1.450</div>
+<p>الخطأ ≈ 0.027 (1.8%). للتحسين: نستخدم ريتشاردسون أو زيادة n.</p>`,
+   key_formula:"I≈1.450 (n=4, trapeze)"},
+
+  {id:48, cat:"integrare", freq:1, ro_q:"Calculati ∫₀¹ x⁴/√(x(1-x)) dx cu formula Cebisev.",
+   ro_a:`<p>Schimbare x=(t+1)/2, se obtine ∫₋₁¹ f(t)/√(1-t²) dt cu f(t)=((t+1)/2)^4. Formula Cebisev cu n=3: I≈π/3·Σf(cos((2i+1)π/6)) pentru i=0,1,2.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">تغيير المتغير x=(t+1)/2 يحوّل التكامل لصورة ∫f(t)/√(1-t²)dt وهي صيغة تشيبيشيف القياسية.</div>
+<div class="ar-formula">I ≈ (π/n)·Σ f(cos((2i+1)π/(2n))), n=3
+النقاط: cos(π/6)=√3/2, cos(π/2)=0, cos(5π/6)=-√3/2</div>`,
+   key_formula:"I≈(π/n)Σf(cos((2i+1)π/(2n)))"},
+
+  {id:49, cat:"integrare", freq:1, ro_q:"Prezentati polinomul ortogonal la integrarea gaussiana.",
+   ro_a:`<p>Nodurile xᵢ = radacinile polinomului ortogonal πₙ care satisface ∫πₙ(x)·p(x)·w(x)dx=0 pentru orice polinom p de grad &lt;n. Legendre (w=1), Cebisev (w=1/√(1-x²)), Laguerre (w=e^{-x}), Hermite (w=e^{-x²}).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">الفكرة العميقة: نقاط التكامل الغاوسي الأمثل هي جذور بولينوم متعامد مع الوزن w(x). هذا التعامد هو السبب في كفاءة غاوس المضاعفة مقارنة بنيوتن-كوتس.</div>
+<div class="ar-formula">∫ πₙ(x)·p(x)·w(x)dx = 0  لكل p من درجة < n
+Legendre: w=1 على [-1,1]
+Chebyshev: w=1/√(1-x²) على [-1,1]</div>`,
+   key_formula:"πₙ = بولينوم متعامد مع w"},
+
+  {id:50, cat:"integrare", freq:2, ro_q:"Aproximati aria unui cerc raza a cu Simpson sau Richardson, acuratete 5 zecimale.",
+   ro_a:`<p>A = 4a²·∫₀¹ √(1-t²) dt. Cu Romberg (trapeze + Richardson repetat) se ajunge la 5 zecimale cu relativ putine evaluari.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-formula">A = π·r² = 4r²·∫₀¹√(1-t²)dt
+نطبق رومبرج على ∫₀¹√(1-t²)dt حتى |Sₙ-Sₙ₋₁|<10⁻⁶
+A ≈ 4r²·S_نهائي ≈ π·r²</div>
+<div class="ar-note">ريتشاردسون يتقارب سريعاً: بعد 4-5 مراحل نحصل على 5 خانات عشرية صحيحة.</div>`,
+   key_formula:"A=4r²∫₀¹√(1-t²)dt + Romberg"},
+
+  // DERIVARE
+  {id:51, cat:"derivare", freq:3, ro_q:"Deduceti formula de derivare de 2 ori cu Taylor.",
+   ro_a:`<p>f(x₀+h)+f(x₀-h) = 2f(x₀) + h²f''(x₀) + h⁴/12·f⁴(x₀) + ...</p><p><strong>f''(x₀) ≈ [f(x₀+h) - 2f(x₀) + f(x₀-h)] / h²</strong>, eroare O(h²).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">الاشتقاق</div>
+<div class="ar-formula">f(x₀+h) = f(x₀)+h·f'(x₀)+h²/2·f''(x₀)+h³/6·f'''(x₀)+...
+f(x₀-h) = f(x₀)-h·f'(x₀)+h²/2·f''(x₀)-h³/6·f'''(x₀)+...
+
+الجمع: f(x₀+h)+f(x₀-h) = 2f(x₀)+h²·f''(x₀)+O(h⁴)
+إذن: f''(x₀) ≈ (f(x₀+h)-2f(x₀)+f(x₀-h))/h²</div>
+<div class="ar-highlight">الفكرة: بجمع التطورَين تُلغى حدود الدرجة الفردية (h, h³,...) وتبقى الزوجية. المشتقة الثانية تظهر عند h².</div>`,
+   key_formula:"f''(x₀) ≈ (f(x₀+h)-2f(x₀)+f(x₀-h))/h²"},
+
+  {id:52, cat:"derivare", freq:3, ro_q:"Imbunatatiti N1(h) cu eroare O(h) (seria Σ Kᵢhⁱ) la O(h²).",
+   ro_a:`<p>Din M=N₁(h)+K₁h+K₂h²+... si M=N₁(h/2)+K₁h/2+..., prin 2*(ec2)-(ec1):</p><p><strong>N₂(h) = 2·N₁(h/2) - N₁(h)</strong>, eroare O(h²).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">مبدأ ريتشاردسون</div>
+<div class="ar-formula">M = N₁(h) + K₁h + K₂h² + ...  ...(1)
+M = N₁(h/2) + K₁h/2 + K₂h²/4 + ...  ...(2)
+2×(2) - (1): M = 2N₁(h/2) - N₁(h) - K₂h²/2 + ...
+→ N₂(h) = 2N₁(h/2) - N₁(h)  (خطأ O(h²))</div>
+<div class="ar-highlight">الفكرة: عند مضاعفة الصيغة ذات الخطوة المنصفة وطرح الأصلية، يتلاشى الحد K₁h!</div>`,
+   key_formula:"N₂(h) = 2N₁(h/2) - N₁(h)"},
+
+  {id:53, cat:"derivare", freq:2, ro_q:"Imbunatatiti N1(h) cu eroare Σ Kᵢh²ⁱ la O(h⁴).",
+   ro_a:`<p>Eroarea e in puteri pare: M=N₁(h)+K₁h²+K₂h⁴+... Din 4*(ec cu h/2)-(ec cu h):</p><p><strong>N₂(h) = [4·N₁(h/2) - N₁(h)] / 3</strong>, eroare O(h⁴).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-formula">M = N₁(h) + K₁h² + K₂h⁴ + ...
+M = N₁(h/2) + K₁h²/4 + K₂h⁴/16 + ...
+4×(2) - (1): 3M = 4N₁(h/2)-N₁(h) - 3K₂h⁴/4 + ...
+→ N₂(h) = (4N₁(h/2) - N₁(h))/3  (خطأ O(h⁴))</div>
+<p>هذه بالضبط خطوة رومبرج من شبه المنحرف إلى سيمبسون!</p>`,
+   key_formula:"N₂(h)=(4N₁(h/2)-N₁(h))/3"},
+
+  {id:54, cat:"derivare", freq:2, ro_q:"Imbunatatiti N1(h) cu eroare Σ Kᵢ(-h)^{5i}. Ce conditie pe h?",
+   ro_a:`<p>M-N₁(h) = -K₁h⁵+K₂h¹⁰-... si M-N₁(-h) = K₁h⁵+K₂h¹⁰+... Suma: <strong>N₂(h) = [N₁(h)+N₁(-h)]/2</strong>, eroare O(h¹⁰). Conditia: h&lt;1 (pentru convergenta seriei).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-formula">M - N₁(h)  = -K₁h⁵ + K₂h¹⁰ - ...
+M - N₁(-h) = +K₁h⁵ + K₂h¹⁰ + ...
+الجمع: 2M = N₁(h)+N₁(-h) + 2K₂h¹⁰ + ...
+→ N₂(h) = (N₁(h)+N₁(-h))/2  (خطأ O(h¹⁰))</div>
+<div class="ar-highlight">الشرط: h&lt;1 لتقارب السلسلة. نجمع تقديرَين بخطوتين متعاكستين لإلغاء الحدود الفردية.</div>`,
+   key_formula:"N₂(h)=(N₁(h)+N₁(-h))/2\nالشرط: h<1"},
+
+  {id:55, cat:"derivare", freq:1, ro_q:"N1(h) cu eroare K1h²+K2h⁴+K3h⁶. Polinomul Lagrange liniar prin (h²,N1(h)) si (h²/4,N1(h/2)) evaluat in 0 = N2(h).",
+   ro_a:`<p>Lagrange liniar: P(0) = N₁(h)·(0-h²/4)/(h²-h²/4) + N₁(h/2)·(0-h²)/(h²/4-h²) = N₁(h)·(-1/3) + N₁(h/2)·(4/3) = <strong>[4·N₁(h/2)-N₁(h)]/3 = N₂(h)</strong>.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">تفسير هندسي: نرسم خطاً عبر نقطتين (h²,N₁(h)) و(h²/4,N₁(h/2)). نقيّم هذا الخط عند t=0 للحصول على تقدير M. هذا بالضبط N₂(h) = (4N₁(h/2)-N₁(h))/3!</div>
+<p>بمعنى آخر: الاستقراء في الأصل = ريتشاردسون. طريقتان متكافئتان هندسياً ورياضياً.</p>`,
+   key_formula:"P(0)=(4N₁(h/2)-N₁(h))/3=N₂(h)"},
+
+  // PADE
+  {id:56, cat:"pade", freq:4, ro_q:"Determinati toate aproximarile Pade grad N=2 pentru e^{-x} (seria McLaurin Σ(-x)ⁱ/i!).",
+   ro_a:`<p>R(x)=P(x)/Q(x), grad(P)=m, grad(Q)=n, N=m+n=2, q₀=1. Trei cazuri:</p><p><strong>CAZ I (m=0,n=2)</strong>: R=1/(1+x+x²/2)</p><p><strong>CAZ II (m=1,n=1)</strong>: R=(1-x/2)/(1+x/2)</p><p><strong>CAZ III (m=2,n=0)</strong>: R=1-x+x²/2 (trunchiere Taylor)</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">كيف نجد تقريب بادي؟</div>
+<div class="ar-highlight">نضرب: السلسلة × Q(x) = P(x). نطابق المعاملات حتى الدرجة N. هذا يعطي نظاماً خطياً في المعاملات المجهولة.</div>
+<div class="ar-section-title">الحالات الثلاث لـ N=2</div>
+<div class="ar-steps">
+  <div class="step"><strong>CAZ (0,2)</strong>: Q=1+q₁x+q₂x² → q₁=1, q₂=1/2 → R=1/(1+x+x²/2)</div>
+  <div class="step"><strong>CAZ (1,1)</strong>: R=(1+p₁x)/(1+q₁x) → q₁=1/2, p₁=-1/2 → R=(1-x/2)/(1+x/2)</div>
+  <div class="step"><strong>CAZ (2,0)</strong>: R=1-x+x²/2 (بولينوم تايلور فقط)</div>
+</div>
+<div class="ar-note">الحالة (1,1) هي الأفضل عادةً: تقرب الدالة جيداً لكل من القيم الصغيرة والكبيرة لـ x.</div>`,
+   key_formula:"(1-x/2)/(1+x/2) هي الأفضل"},
+
+  {id:57, cat:"pade", freq:2, ro_q:"Determinati 3 aproximari Pade grad N=3 pentru e^{-x}.",
+   ro_a:`<p>N=3, q₀=1. Cazuri (0,3), (1,2), (2,1):</p><p>CAZ (0,3): R=1/(1+x+x²/2+x³/6)</p><p>CAZ (1,2): R=(1-x/3)/(1+2x/3+x²/6)</p><p>CAZ (2,1): R=(1-2x/3+x²/6)/(1+x/3)</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-steps">
+  <div class="step"><strong>(0,3)</strong>: Q=1+x+x²/2+x³/6 → R=1/Q (تقريب بسط ثابت)</div>
+  <div class="step"><strong>(1,2)</strong>: R=(1-x/3)/(1+2x/3+x²/6) (الأكثر توازناً)</div>
+  <div class="step"><strong>(2,1)</strong>: R=(1-2x/3+x²/6)/(1+x/3)</div>
+</div>
+<div class="ar-highlight">لحل كل حالة: (سلسلة تايلور) × (مقام) = (بسط)، نطابق المعاملات من x⁰ حتى x^N ونحل النظام.</div>`,
+   key_formula:"N=3: (0,3), (1,2), (2,1)"},
+
+  // ODE
+  {id:58, cat:"ode", freq:5, ro_q:"Aproximati y'=y-t²+1, 0≤t≤2, y(0)=0.5 cu Euler (h=0.5). y(1.3)?",
+   ro_a:`<p><strong>Unicitate</strong>: ∂f/∂y=1 (Lipschitz) => solutie unica.</p><p><strong>Euler h=0.5</strong>: w₀=0.5, w₁=1.25, w₂=2.25, w₃=3.375, w₄=4.4375</p><p><strong>y(1.3)</strong>: interpolare liniara intre w₂=2.25(t=1) si w₃=3.375(t=1.5):</p><p>y(1.3) ≈ 2.25 + 0.6·(3.375-2.25) = <strong>2.925</strong></p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">الوحدانية</div>
+<p>∂f/∂y = 1 محدود → شرط ليبشيتز محقق → حل وحيد مضمون.</p>
+<div class="ar-section-title">حسابات أويلر (h=0.5)</div>
+<div class="ar-formula">w₀ = 0.5   (t=0)
+w₁ = 0.5 + 0.5×(0.5-0+1) = 1.25   (t=0.5)
+w₂ = 1.25 + 0.5×(1.25-0.25+1) = 2.25   (t=1)
+w₃ = 2.25 + 0.5×(2.25-1+1) = 3.375   (t=1.5)</div>
+<div class="ar-section-title">y(1.3)</div>
+<div class="ar-formula">استكمال خطي بين t=1 وt=1.5:
+y(1.3) ≈ 2.25 + (1.3-1)/(1.5-1) × (3.375-2.25)
+       = 2.25 + 0.6 × 1.125 = 2.925</div>
+<div class="ar-note">للتحقق: الحل التحليلي y=t²+2t+1-0.5eᵗ → y(1.3)≈2.935. طريقة أويلر قريبة لكن ليست دقيقة 100%.</div>`,
+   key_formula:"w₁=1.25, w₂=2.25, w₃=3.375\ny(1.3)≈2.925"},
+
+  {id:59, cat:"ode", freq:3, ro_q:"Ce aduc nou iteratiile pentru metodele ODE? Comparati cu metodele studiate anterior.",
+   ro_a:`<p>Iteratii <strong>algebrice</strong> (Newton, bisectie): rafineaza ACEEASI valoare catre radacina x*.</p><p>Iteratii <strong>ODE</strong>: fiecare pas calculeaza o valoare in un PUNCT NOU din [a,b]. Nu e convergenta ci propagare. Scopul nu e sa se opreasca ci sa acopere intervalul.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">المقارنة الجوهرية</div>
+<div class="ar-highlight">
+الطرق الجبرية (نيوتن، انقسام ثنائي): كل تكرار يُحسّن نفس التقدير لـ x*. التقارب نحو نقطة واحدة.<br><br>
+طرق ODE: كل تكرار يحسب قيمة في نقطة زمنية جديدة. لا تقارب بل بناء تدريجي للمنحنى الحل.
+</div>
+<div class="ar-steps">
+  <div class="step">في النيوتن: x₁ → x₂ → x₃ → ... → x* (نفس الجذر)</div>
+  <div class="step">في أويلر: y(t₁) → y(t₂) → y(t₃) → ... (نقاط مختلفة)</div>
+</div>`,
+   key_formula:"ODE: تكرار = نقطة جديدة (لا تقارب)"},
+
+  {id:60, cat:"ode", freq:1, ro_q:"Stabilitatea metodelor cu pasi separati.",
+   ro_a:`<p>Test: y'=λy, λ complex. Euler explicit: w(i+1)=wᵢ·(1+hλ). Stabil daca |1+hλ|&lt;1 => domeniu finit. Euler implicit: stabil pentru Re(λ)&lt;0 oricat de mare h (A-stabil).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">طريقة مستقرة = الأخطاء الصغيرة لا تنمو مع الزمن. اختبار: y'=λy.</div>
+<div class="ar-formula">أويلر الصريح: |1+hλ| &lt; 1  (منطقة مستقرة محدودة)
+أويلر الضمني: |1/(1-hλ)| &lt; 1  (مستقر لكل Re(λ)<0)</div>
+<p>الطرق الضمنية أكثر استقراراً لكن أصعب حساباً (تحتاج حل نظام في كل خطوة).</p>`,
+   key_formula:"صريح: |1+hλ|<1\nضمني: A-stable لكل h"},
+
+  {id:61, cat:"ode", freq:1, ro_q:"Ce reprezinta ordinul si rangul RK? Euler <=> RK11.",
+   ro_a:`<p>Ordin p: eroarea locala O(h^{p+1}). Rang s: nr. de evaluari f per pas. Euler (s=1, p=1): k₁=f(t,w), w(i+1)=w(i)+h·k₁ = exact formula Euler. Deci Euler = RK11.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">رتبة RK: أعلى درجة p حيث الخطأ المحلي O(h^(p+1)). عدد المراحل: عدد تقييمات f في كل خطوة.</div>
+<div class="ar-formula">RK11 = أويلر: k₁=f(t,w) → w(i+1)=w(i)+h·k₁
+RK21 = هون: k₁=f(t,w), k₂=f(t+h,w+hk₁)
+RK44 = RK4 الكلاسيكي: 4 مراحل، رتبة 4</div>`,
+   key_formula:"رتبة p: خطأ O(h^(p+1))\nأويلر = RK11"},
+
+  // DIVERSE
+  {id:62, cat:"diverse", freq:5, ro_q:"Prezentati o problema fizica reala si rezolvati-o numeric (NU Neville). BONUS.",
+   ro_a:`<p><strong>Oscilator armonic amortizat</strong>: m·y'' + c·y' + k·y = 0. Cu m=1, c=0.5, k=4:</p><p>Sistem: z₁'=z₂, z₂'=-0.5z₂-4z₁. Initial: y(0)=1, y'(0)=0.</p><p>Solutie numerica: RK4 cu h=0.01 pe [0,10]. Eroare &lt; 10⁻⁸ vs solutia exacta.</p><p>Alte exemple: cadere cu frictiune (ODE+Euler), conductie termica (integrare), vibratie coarda (spline).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">مثال: المذبذب التوافقي المخمود</div>
+<div class="ar-highlight">معادلة الحركة: my'' + cy' + ky = 0 (كتلة على نابض مع احتكاك). نحولها لنظام مرتبة أولى ونحله بـ RK4.</div>
+<div class="ar-formula">z₁ = y  →  z₁' = z₂
+z₂ = y' →  z₂' = -c/m·z₂ - k/m·z₁</div>
+<div class="ar-steps">
+  <div class="step">m=1kg, c=0.5 (احتكاك), k=4 (صلابة النابض)</div>
+  <div class="step">الشروط الابتدائية: y(0)=1, y'(0)=0</div>
+  <div class="step">نطبق RK4 بخطوة h=0.01 على [0,10]</div>
+  <div class="step">الحل يُظهر اهتزازاً متناقصاً تدريجياً</div>
+</div>
+<div class="ar-section-title">أمثلة أخرى مقبولة</div>
+<p>• سقوط حر مع مقاومة هواء (ODE + أويلر)<br>• توصيل الحرارة على قضيب (تكامل سيمبسون)<br>• مسار كرة مدفوعة (منظومة ODE ثنائية)</p>`,
+   key_formula:"my''+cy'+ky=0 → نظام → RK4"},
+
+  {id:63, cat:"diverse", freq:1, ro_q:"Ce inseamna transformare de asemanare? Cea mai simpla structura obtinuta?",
+   ro_a:`<p>A si B <strong>asemenea</strong> daca exista P inversabila: B = P⁻¹·A·P. Au aceleasi valori proprii.</p><p>Cea mai simpla structura: <strong>forma Jordan</strong> J = diag(J₁,...,Jₖ) unde blocul Jᵢ = [λᵢ, 1, 0; 0, λᵢ, 1; 0, 0, λᵢ]. Daca val. proprii distincte: J=diag(λ₁,...,λₙ).</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-section-title">التحويل التشابهي</div>
+<div class="ar-highlight">B = P⁻¹AP تعني: A و B متشابهتان ولهما نفس القيم الذاتية. P هي مصفوفة "تغيير الأساس".</div>
+<div class="ar-section-title">صيغة جوردان</div>
+<div class="ar-formula">J = diag(J₁, J₂, ..., Jₖ)
+كل بلوك:  Jᵢ = [λᵢ, 1, 0;   (إذا تعددت الجذور)
+                   0, λᵢ, 1;
+                   0,  0, λᵢ]</div>
+<p>إذا كانت القيم الذاتية متمايزة: A تشابه مصفوفة قطرية Λ=diag(λ₁,...,λₙ). هذا الحالة الأكثر شيوعاً.</p>
+<p>خوارزمية QR تتقارب تدريجياً نحو هذه الصيغة شبه القطرية.</p>`,
+   key_formula:"B=P⁻¹AP\nصيغة جوردان = أبسط شكل ممكن"},
+
+  {id:64, cat:"diverse", freq:1, ro_q:"Deduceti relatia f'(x0)=lim(h→0)(f(x0+h)-f(x0))/h folosind polinomul Lagrange.",
+   ro_a:`<p>Lagrange liniar prin (x₀,f(x₀)) si (x₀+h,f(x₀+h)): P₁(x) = f(x₀)·(x-(x₀+h))/(-h) + f(x₀+h)·(x-x₀)/h. Derivata: P₁'(x₀) = [f(x₀+h)-f(x₀)]/h. Luand h→0: f'(x₀) = lim [f(x₀+h)-f(x₀)]/h.</p>`,
+   ro_code:null,
+   ar_a:`<div class="ar-highlight">نبني بولينوم لاغرانج من الدرجة 1 عبر نقطتين: (x₀,f(x₀)) و(x₀+h,f(x₀+h)). مشتقته = ميل الخط = (f(x₀+h)-f(x₀))/h. عند h→0 هذا يعطي تعريف المشتقة!</div>
+<div class="ar-formula">P₁'(x₀) = (f(x₀+h)-f(x₀))/h
+عند h→0: f'(x₀) = lim_{h→0} (f(x₀+h)-f(x₀))/h</div>
+<p>هذا يُظهر أن إسقاط لاغرانج هو التعميم الطبيعي لمفهوم المشتقة.</p>`,
+   key_formula:"f'(x₀)=lim(h→0)(f(x₀+h)-f(x₀))/h"},
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────
+let activeCat = 'all';
+let activeFreq = 'all';
+let hideKnown = false;
+let expandAllState = false;
+let timerRunning = false;
+let timerSeconds = 0;
+let timerInterval = null;
+const done = new Set(JSON.parse(localStorage.getItem('mn_done')||'[]'));
+
+// ─── RENDER ─────────────────────────────────────────────────────────────
+function getFreqNum(q) {
+  return q.freq;
+}
+function freqClass(n) {
+  if (n>=5) return 'freq-5';
+  if (n>=4) return 'freq-4';
+  if (n>=3) return 'freq-3';
+  if (n>=2) return 'freq-2';
+  return 'freq-1';
+}
+function stars(n) { return '★'.repeat(n)+'☆'.repeat(5-n); }
+
+function renderAll() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+  let qs = [...QUESTIONS];
+  if (activeCat !== 'all') qs = qs.filter(q=>q.cat===activeCat);
+  if (activeFreq !== 'all') qs = qs.filter(q=>q.freq===parseInt(activeFreq));
+  if (hideKnown) qs = qs.filter(q=>!done.has(q.id));
+  if (search) qs = qs.filter(q=>q.ro_q.toLowerCase().includes(search)||q.ar_a.toLowerCase().includes(search)||(q.ro_a||'').toLowerCase().includes(search));
+  if (sort==='freq-desc') qs.sort((a,b)=>b.freq-a.freq);
+  else if (sort==='freq-asc') qs.sort((a,b)=>a.freq-b.freq);
+  else qs.sort((a,b)=>a.id-b.id);
+
+  const wrap = document.getElementById('questionsWrap');
+  const nr = document.getElementById('noResults');
+  document.getElementById('visibleCount').textContent = qs.length;
+  if (qs.length===0) { wrap.innerHTML=''; nr.style.display='block'; return; }
+  nr.style.display='none';
+
+  wrap.innerHTML = qs.map(q => {
+    const isDone = done.has(q.id);
+    const fc = freqClass(q.freq);
+    const hasCode = q.ro_code ? `<button class="ans-tab" onclick="switchTab(this,'code-${q.id}')">💻 Cod MATLAB</button>` : '';
+    const codePane = q.ro_code ? `<div class="answer-pane" id="code-${q.id}">
+      <div class="code-label">Cod MATLAB</div>
+      <div class="code-block" style="position:relative">${q.ro_code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}<button class="copy-btn" onclick="copyCode(this)">Copiaza</button></div>
+    </div>` : '';
+    const kfPane = q.key_formula ? `<button class="ans-tab" onclick="switchTab(this,'kf-${q.id}')">🔑 Formula cheie</button>
+    <div class="quick-pane" id="kf-${q.id}">
+      <div class="quick-title">Formula / Idee cheie</div>
+      <div class="key-formula"><div class="kf-content">${q.key_formula.replace(/</g,'&lt;')}</div></div>
+    </div>` : '';
+    return `<div class="q-card${isDone?' done':''}" id="qc-${q.id}">
+      <div class="q-header" onclick="toggleCard(${q.id})">
+        <span class="q-num-badge">#${q.id}</span>
+        <div class="q-header-content">
+          <div class="q-question-ro">${q.ro_q}</div>
+          <div class="q-meta">
+            <span class="freq-tag ${fc}">${q.freq}★</span>
+            <span class="stars-display">${stars(q.freq)}</span>
+            <span class="cat-tag">${q.cat}</span>
+          </div>
+        </div>
+        <div class="q-actions">
+<button class="done-btn ${isDone?'checked':''}" onclick="toggleDone(event,${q.id})" title="Marcat ca invatat"></button>
+
+<button class="done-btn" onclick="event.stopPropagation(); openAI(${q.id})" title="Ask AI">
+  🤖
+</button>
+
+<span class="expand-icon">▾</span>
+        </div>
+      </div>
+      <div class="q-body">
+        <div class="answer-tabs">
+          <button class="ans-tab active" onclick="switchTab(this,'ro-${q.id}')">🇷🇴 Raspuns</button>
+          <button class="ans-tab ar-tab" onclick="switchTab(this,'ar-${q.id}')">🇸🇦 شرح عربي</button>
+          ${hasCode}
+          ${q.key_formula ? `<button class="ans-tab" onclick="switchTab(this,'kf-${q.id}')">🔑 Formula</button>` : ''}
+        </div>
+        <div class="answer-pane active" id="ro-${q.id}">
+          <div class="ro-answer">${q.ro_a}</div>
+        </div>
+        <div class="answer-pane" id="ar-${q.id}">
+          <div class="ar-answer">${q.ar_a}</div>
+        </div>
+        ${codePane}
+        ${q.key_formula ? `<div class="quick-pane" id="kf-${q.id}">
+          <div class="quick-title">Formula / Idee cheie</div>
+          <div class="key-formula"><div class="kf-content">${q.key_formula.replace(/</g,'&lt;')}</div></div>
+        </div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function switchTab(btn, paneId) {
+  const card = btn.closest('.q-card');
+  card.querySelectorAll('.ans-tab').forEach(t=>t.classList.remove('active'));
+  card.querySelectorAll('.answer-pane, .quick-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  const pane = document.getElementById(paneId);
+  if (pane) pane.classList.add('active');
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('qc-'+id);
+  const wasOpen = card.classList.contains('open');
+  if (!wasOpen) card.classList.add('open');
+  else card.classList.remove('open');
+}
+
+function toggleDone(e, id) {
+  e.stopPropagation();
+  if (done.has(id)) done.delete(id);
+  else done.add(id);
+  localStorage.setItem('mn_done', JSON.stringify([...done]));
+  const btn = e.currentTarget;
+  btn.classList.toggle('checked');
+  const card = document.getElementById('qc-'+id);
+  card.classList.toggle('done');
+  updateStats();
+}
+
+function updateStats() {
+  const d = done.size;
+  document.getElementById('doneCount').textContent = d;
+  document.getElementById('doneDisplay').textContent = `✓ ${d} / ${QUESTIONS.length} invatate`;
+  const pct = Math.round(d/QUESTIONS.length*100);
+  document.getElementById('progressBar').style.width = pct+'%';
+}
+
+function filterCat(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeCat = btn.dataset.cat;
+  renderAll();
+}
+
+function filterFreq(btn) {
+  document.querySelectorAll('.freq-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  activeFreq = btn.dataset.f;
+  renderAll();
+}
+
+function applyFilters() { renderAll(); }
+
+function toggleHideKnown(btn) {
+  hideKnown = !hideKnown;
+  btn.classList.toggle('active');
+  renderAll();
+}
+
+function shuffleQuestions() {
+  // Sort randomly
+  document.getElementById('sortSelect').value = 'num';
+  // Shuffle array
+  for (let i = QUESTIONS.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [QUESTIONS[i],QUESTIONS[j]] = [QUESTIONS[j],QUESTIONS[i]];
+  }
+  renderAll();
+}
+
+function toggleExpandAll() {
+  expandAllState = !expandAllState;
+  document.querySelectorAll('.q-card').forEach(c=>{
+    if (expandAllState) c.classList.add('open');
+    else c.classList.remove('open');
+  });
+  document.getElementById('expandAll').textContent = expandAllState ? '📕 Colapseaza toate' : '📖 Expand toate';
+}
+
+function resetProgress() {
+  if (!confirm('Esti sigur ca vrei sa resetezi tot progresul?')) return;
+  done.clear();
+  localStorage.removeItem('mn_done');
+  renderAll();
+}
+
+function copyCode(btn) {
+  const code = btn.parentElement.textContent.replace('Copiaza','').replace('Copiat!','').trim();
+  navigator.clipboard.writeText(code).then(()=>{
+    btn.textContent='Copiat!';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copiaza';btn.classList.remove('copied');},2000);
+  });
+}
+
+// Timer
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timerBtn').textContent='▶ Start';
+  } else {
+    timerInterval = setInterval(()=>{
+      timerSeconds++;
+      const m=Math.floor(timerSeconds/60).toString().padStart(2,'0');
+      const s=(timerSeconds%60).toString().padStart(2,'0');
+      document.getElementById('timerDisplay').textContent=m+':'+s;
+    },1000);
+    timerRunning = true;
+    document.getElementById('timerBtn').textContent='⏸ Pauza';
+  }
+}
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 0;
+  document.getElementById('timerDisplay').textContent='00:00';
+  document.getElementById('timerBtn').textContent='▶ Start';
+}
+
+function scrollToTop() { window.scrollTo({top:0,behavior:'smooth'}); }
+
+function toggleDarkMode() {
+  document.body.classList.toggle('mode-light');
+  const btn = document.getElementById('modeBtn');
+  btn.textContent = document.body.classList.contains('mode-light') ? '🌙' : '☀️';
+}
+
+// ─── AI TUTOR ───────────────────────────────────────────────────────────
+let currentAIQuestion = null;
+
+function stripHTML(html) {
+  const div = document.createElement("div");
+  div.innerHTML = html || "";
+  return div.textContent || div.innerText || "";
+}
+
+function openAI(qid) {
+  currentAIQuestion = QUESTIONS.find(q => q.id === qid);
+
+  if (!currentAIQuestion) return;
+
+  document.getElementById("aiPanel").style.display = "block";
+  document.getElementById("aiQuestionTitle").textContent =
+    "Q" + currentAIQuestion.id + ": " + currentAIQuestion.ro_q;
+
+  document.getElementById("aiInput").value = "";
+  document.getElementById("aiOutput").textContent =
+    "Try: Explain this simpler / Quiz me / Explain the MATLAB code";
+}
+
+function closeAI() {
+  document.getElementById("aiPanel").style.display = "none";
+}
+
+async function sendAIMessage() {
+  if (!currentAIQuestion) return;
+
+  const userMessage = document.getElementById("aiInput").value.trim();
+  const output = document.getElementById("aiOutput");
+
+  if (!userMessage) {
+    output.textContent = "Write a question first.";
+    return;
+  }
+
+  output.textContent = "Thinking...";
+
+  try {
+    const res = await fetch("/api/ask-ai", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: currentAIQuestion.ro_q,
+        romanianAnswer: stripHTML(currentAIQuestion.ro_a),
+        arabicAnswer: stripHTML(currentAIQuestion.ar_a),
+        formula: currentAIQuestion.key_formula || "",
+        code: currentAIQuestion.ro_code || "",
+        userMessage
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      output.textContent = data.error || "Something went wrong.";
+      return;
+    }
+
+    output.textContent = data.answer;
+  } catch (err) {
+    output.textContent = "Could not connect to AI.";
+  }
+}
+
+// Search
+document.getElementById('searchInput').addEventListener('input', renderAll);
+
+// Init
+renderAll();
+updateStats();
+</script>
+</body>
+</html>
